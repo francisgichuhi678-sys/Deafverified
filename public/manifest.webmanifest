@@ -1,0 +1,12 @@
+{
+  "name": "Deaf-Verified",
+  "short_name": "Deaf-Verified",
+  "description": "QR phrase boards with Kenyan Sign Language clips for business counters.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF6EE",
+  "theme_color": "#0B2545",
+  "icons": [
+    { "src": "/deaf-verified-app-icon-navy.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
