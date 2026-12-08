@@ -6,7 +6,6 @@ import {
   getCounterConfig,
   saveCounterConfig,
 } from '@/lib/storage';
-import { getRole, setRole } from '@/lib/role';
 import { setDisplayPrefs } from '@/lib/displayPrefs';
 import { phrases } from '@/data';
 import { Link } from '@/router';
@@ -22,41 +21,6 @@ import {
 } from 'lucide-react';
 
 export function DashboardPage() {
-  if (getRole() !== 'business') {
-    return (
-      <AppShell title="Business dashboard">
-        <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <div className="rounded-2xl border-2 border-navy bg-white p-8">
-            <p className="flex items-start gap-3 text-error">
-              <AlertCircle aria-hidden="true" className="mt-1 h-6 w-6 shrink-0" />
-              <span className="font-bold">
-                This example dashboard is for businesses.
-              </span>
-            </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/start"
-                className="inline-flex min-h-12 items-center justify-center rounded-full bg-teal px-6 font-bold text-white transition-colors duration-150 hover:bg-teal-dark"
-              >
-                Create your own counter
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  setRole('business');
-                  window.location.reload();
-                }}
-                className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
-              >
-                View the example dashboard
-              </button>
-            </div>
-          </div>
-        </section>
-      </AppShell>
-    );
-  }
-
   return <BusinessDashboard />;
 }
 
@@ -121,7 +85,7 @@ function BusinessDashboard() {
     return (
       <AppShell title="Business dashboard">
         <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <div className="rounded-2xl border-2 border-navy bg-white p-8">
+          <div className="rounded-2xl border-[1.5px] border-navy/15 bg-white p-8">
             <p className="flex items-start gap-3 text-error">
               <AlertCircle aria-hidden="true" className="mt-1 h-6 w-6 shrink-0" />
               <span className="font-bold">No businesses available.</span>
@@ -215,7 +179,7 @@ function BusinessDashboard() {
             id="business-select"
             value={selectedSlug}
             onChange={(e) => setSelectedSlug(e.target.value)}
-            className="mt-2 w-full max-w-md rounded-2xl border-2 border-navy bg-white p-3"
+            className="mt-2 w-full max-w-md rounded-2xl border-[1.5px] border-navy/15 bg-white p-3"
           >
             {businesses.map((b) => (
               <option key={b.slug} value={b.slug}>
@@ -236,7 +200,7 @@ function BusinessDashboard() {
             {phrases.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border-2 border-navy bg-white p-4"
+                className="flex items-center justify-between gap-4 rounded-2xl border-[1.5px] border-navy/15 bg-white p-4"
               >
                 <div>
                   <p className="font-bold">{p.english}</p>
@@ -282,7 +246,7 @@ function BusinessDashboard() {
                   id={`tile-${index}`}
                   value={tile}
                   onChange={(e) => updateTile(index, e.target.value)}
-                  className="w-full rounded-2xl border-2 border-navy bg-white p-3"
+                  className="w-full rounded-2xl border-[1.5px] border-navy/15 bg-white p-3"
                 />
                 <button
                   type="button"
@@ -298,7 +262,7 @@ function BusinessDashboard() {
           <button
             type="button"
             onClick={addTile}
-            className="mt-4 inline-flex min-h-12 items-center rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+            className="mt-4 inline-flex min-h-12 items-center rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
           >
             Add a tile
           </button>
@@ -314,12 +278,12 @@ function BusinessDashboard() {
           </p>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {phrases.map((p) => (
-              <li key={p.id} className="rounded-2xl border-2 border-navy bg-white p-4">
+              <li key={p.id} className="rounded-2xl border-[1.5px] border-navy/15 bg-white p-4">
                 <p className="font-bold">{p.english}</p>
                 <p className="text-navy-soft">{p.kiswahili}</p>
                 <label
                   htmlFor={`clip-${p.id}`}
-                  className="mt-3 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-2 border-navy bg-white px-4 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+                  className="mt-3 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-4 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
                 >
                   <RefreshCw aria-hidden="true" className="h-5 w-5" />
                   {clips[p.id] ? 'Replace clip' : 'Upload clip'}
@@ -336,7 +300,7 @@ function BusinessDashboard() {
                     src={clips[p.id]}
                     controls
                     playsInline
-                    className="mt-3 aspect-video w-full rounded-2xl border-2 border-navy bg-cream"
+                    className="mt-3 aspect-video w-full rounded-2xl border-[1.5px] border-navy/15 bg-cream"
                   >
                     <track kind="captions" />
                   </video>
@@ -356,7 +320,7 @@ function BusinessDashboard() {
           </p>
 
           <div className="mt-4 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border-2 border-navy bg-white p-6">
+            <div className="rounded-2xl border-[1.5px] border-navy/15 bg-white p-6">
               {qrLoading && (
                 <div className="flex aspect-square items-center justify-center">
                   <Loader2 aria-hidden="true" className="h-10 w-10 animate-spin text-teal" />
@@ -375,7 +339,7 @@ function BusinessDashboard() {
                 <img src={qrUrl} alt={`QR code linking to the counter page for ${business.name}`} className="w-full max-w-xs rounded-2xl border-2 border-navy" />
               )}
               {!qrUrl && !qrLoading && !qrError && (
-                <div className="flex aspect-square items-center justify-center rounded-2xl border-2 border-navy bg-cream text-navy-soft">
+                <div className="flex aspect-square items-center justify-center rounded-2xl border-[1.5px] border-navy/15 bg-cream text-navy-soft">
                   <QrCode aria-hidden="true" className="h-10 w-10" />
                 </div>
               )}
@@ -391,21 +355,21 @@ function BusinessDashboard() {
               <button
                 type="button"
                 onClick={() => setRegenKey((k) => k + 1)}
-                className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint sm:ml-3"
+                className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint sm:ml-3"
               >
                 <RefreshCw aria-hidden="true" className="h-5 w-5" />
                 Regenerate QR code
               </button>
             </div>
 
-            <div className="rounded-2xl border-2 border-navy bg-white p-6">
+            <div className="rounded-2xl border-[1.5px] border-navy/15 bg-white p-6">
               <h3 className="text-lg font-bold">Printable counter card</h3>
               <p className="mt-1 text-navy-soft">
                 A4-friendly card with the QR code and a short instruction.
               </p>
               <div
                 id="print-counter-card"
-                className="mt-4 rounded-2xl border-2 border-navy bg-cream p-6 text-center"
+                className="mt-4 rounded-2xl border-[1.5px] border-navy/15 bg-cream p-6 text-center"
               >
                 <p className="text-2xl font-bold">Scan to communicate</p>
                 <p className="mt-1 text-navy-soft">
@@ -461,7 +425,7 @@ function BusinessDashboard() {
             </Link>
             <Link
               to={`/b/${business.slug}/card`}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
             >
               <Printer aria-hidden="true" className="h-5 w-5" />
               Print phrase card

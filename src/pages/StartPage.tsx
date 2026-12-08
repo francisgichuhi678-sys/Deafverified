@@ -32,7 +32,7 @@ const CATEGORIES: BusinessCategory[] = [
 const PILOT_EMAIL = 'deafverified0@gmail.com';
 
 const inputClass =
-  'mt-2 w-full rounded-2xl border-2 border-navy bg-white p-3 text-lg';
+  'mt-2 w-full rounded-2xl border-[1.5px] border-navy/15 bg-white p-3 text-lg';
 
 export function StartPage() {
   const [name, setName] = useState('');
@@ -100,7 +100,7 @@ export function StartPage() {
         <form
           onSubmit={onSubmit}
           noValidate
-          className="no-print mt-8 space-y-8 rounded-2xl border-2 border-navy bg-white p-6 sm:p-8"
+          className="no-print mt-8 space-y-8 rounded-2xl border-[1.5px] border-navy/15 bg-white p-6 sm:p-8"
         >
           <div className="grid gap-6 md:grid-cols-2">
             <div>
@@ -173,13 +173,13 @@ export function StartPage() {
                         prev.map((t, i) => (i === index ? e.target.value : t))
                       )
                     }
-                    className="w-full rounded-2xl border-2 border-navy bg-white p-3"
+                    className="w-full rounded-2xl border-[1.5px] border-navy/15 bg-white p-3"
                   />
                   <button
                     type="button"
                     onClick={() => setTiles((prev) => prev.filter((_, i) => i !== index))}
                     aria-label={`Remove tile ${tile || index + 1}`}
-                    className="min-h-12 min-w-12 shrink-0 rounded-2xl border-2 border-navy bg-white p-2 text-navy transition-colors duration-150 hover:bg-teal-tint"
+                    className="min-h-12 min-w-12 shrink-0 rounded-2xl border-[1.5px] border-navy/15 bg-white p-2 text-navy transition-colors duration-150 hover:bg-teal-tint"
                   >
                     <Trash2 aria-hidden="true" className="mx-auto h-5 w-5" />
                   </button>
@@ -190,7 +190,7 @@ export function StartPage() {
               <button
                 type="button"
                 onClick={() => setTiles((prev) => [...prev, ''])}
-                className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-navy bg-white px-5 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+                className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-5 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
               >
                 <Plus aria-hidden="true" className="h-5 w-5" />
                 Add a tile
@@ -216,7 +216,7 @@ export function StartPage() {
                       role="checkbox"
                       aria-checked={on}
                       onClick={() => togglePhrase(p.id)}
-                      className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-2 border-navy p-3 text-left transition-colors duration-150 ${
+                      className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border-[1.5px] border-navy/15 p-3 text-left transition-colors duration-150 ${
                         on ? 'bg-teal-tint' : 'bg-white opacity-70'
                       }`}
                     >
@@ -268,7 +268,7 @@ export function StartPage() {
               {mine.map((c) => (
                 <li
                   key={`${c.n}-${c.a}`}
-                  className="flex flex-col gap-3 rounded-2xl border-2 border-navy bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-2xl border-[1.5px] border-navy/15 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
                     <p className="font-bold">{c.n}</p>
@@ -287,7 +287,7 @@ export function StartPage() {
                             ?.scrollIntoView({ behavior: 'smooth' })
                         );
                       }}
-                      className="inline-flex min-h-12 items-center rounded-full border-2 border-navy bg-white px-5 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+                      className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-navy/15 bg-white px-5 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
                     >
                       Show QR code
                     </button>
@@ -350,7 +350,7 @@ function CounterReady({ counter }: { counter: SharedCounter }) {
     <section
       id="counter-ready"
       aria-labelledby="ready-heading"
-      className="mt-10 scroll-mt-24 rounded-2xl border-2 border-navy bg-white p-6 sm:p-8"
+      className="mt-10 scroll-mt-24 rounded-2xl border-[1.5px] border-navy/15 bg-white p-6 sm:p-8"
     >
       <h2 id="ready-heading" className="no-print text-2xl font-bold text-teal">
         Your counter is live
@@ -362,7 +362,7 @@ function CounterReady({ counter }: { counter: SharedCounter }) {
       <div className="mt-6 grid gap-8 md:grid-cols-2">
         <div
           id="print-counter-card"
-          className="rounded-2xl border-2 border-navy bg-cream p-6 text-center"
+          className="rounded-2xl border-[1.5px] border-navy/15 bg-cream p-6 text-center"
         >
           <p className="text-2xl font-bold">Scan to communicate</p>
           <p className="mt-1 text-navy-soft">
@@ -373,7 +373,7 @@ function CounterReady({ counter }: { counter: SharedCounter }) {
             <img
               src={qr}
               alt={`QR code for the ${counter.n} counter`}
-              className="mx-auto mt-4 w-56 rounded-xl border-2 border-navy bg-white"
+              className="mx-auto mt-4 w-56 rounded-xl border-[1.5px] border-navy/15 bg-white"
             />
           ) : (
             <div className="mx-auto mt-4 h-56 w-56 animate-pulse rounded-xl bg-white" />
@@ -401,7 +401,7 @@ function CounterReady({ counter }: { counter: SharedCounter }) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
           >
             <Printer aria-hidden="true" className="h-5 w-5" />
             Print counter card
@@ -410,7 +410,7 @@ function CounterReady({ counter }: { counter: SharedCounter }) {
             <a
               href={qr}
               download={`deaf-verified-${fileSlug || 'counter'}-qr.png`}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
             >
               <Download aria-hidden="true" className="h-5 w-5" />
               Download QR code
@@ -419,7 +419,7 @@ function CounterReady({ counter }: { counter: SharedCounter }) {
           <button
             type="button"
             onClick={copy}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-2 border-navy bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
           >
             {copied ? (
               <Check aria-hidden="true" className="h-5 w-5" />
