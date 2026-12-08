@@ -3,19 +3,21 @@
 @tailwind utilities;
 
 :root {
-  --color-navy: #0b2545;
-  --color-navy-soft: #3e5470;
-  --color-teal: #0b7a6f;
-  --color-teal-dark: #085f57;
-  --color-teal-tint: #e2f1ef;
-  --color-amber: #f5b700;
-  --color-amber-tint: #fdf0c2;
-  --color-cream: #faf8f3;
+  --color-navy: #0f2238;
+  --color-navy-soft: #475569;
+  --color-teal: #0b7d82;
+  --color-teal-dark: #086166;
+  --color-teal-tint: #e6f4f4;
+  --color-amber: #f5b731;
+  --color-amber-tint: #fef6e2;
+  --color-amber-ink: #7a5200;
+  --color-cream: #f7f9fa;
+  --color-line: #e2e8f0;
   --color-error: #b3261e;
 }
 
 html {
-  font-size: 18px;
+  font-size: 17px;
 }
 
 body {
@@ -26,7 +28,40 @@ body {
 h1,
 h2,
 h3 {
-  line-height: 1.2;
+  @apply font-display;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Shared controls. Buttons never wrap their label onto two lines. */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 font-semibold transition-colors duration-150;
+  }
+  .btn-lg {
+    @apply min-h-[3.25rem] px-6 text-[1.05rem];
+  }
+  .btn-primary {
+    @apply bg-teal text-white hover:bg-teal-dark;
+  }
+  .btn-navy {
+    @apply bg-navy text-white hover:bg-navy/90;
+  }
+  .btn-secondary {
+    @apply border border-line bg-white text-navy shadow-sm hover:border-navy/30;
+  }
+  .btn-ghost {
+    @apply text-navy hover:bg-navy/5;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-white shadow-sm;
+  }
+  .field {
+    @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-navy shadow-sm placeholder:text-navy-soft/70 focus:border-teal;
+  }
+  .pill-ksl {
+    @apply inline-flex items-center gap-1 rounded-full bg-teal-tint px-2 py-0.5 text-[0.7rem] font-semibold text-teal-dark;
+  }
 }
 
 a:focus-visible,
@@ -105,5 +140,27 @@ textarea:focus-visible,
   #print-phrase-card,
   #print-phrase-card * {
     visibility: visible;
+  }
+}
+
+/* A5 counter standee prints edge to edge. */
+@media print {
+  @page {
+    size: A5;
+    margin: 0;
+  }
+  #print-counter-card.standee {
+    position: fixed;
+    inset: 0;
+    width: 148mm;
+    height: 210mm;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

@@ -5,7 +5,6 @@ import { BusinessPage } from '@/pages/BusinessPage';
 import { PhraseCardPage } from '@/pages/PhraseCardPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DirectoryPage } from '@/pages/DirectoryPage';
-import { StartPage } from '@/pages/StartPage';
 import { decodeCounter } from '@/lib/share';
 import { usePath } from '@/router';
 import { getBusinessBySlug } from '@/lib/storage';
@@ -31,9 +30,8 @@ function titleForPath(rawPath: string): string {
       ? `${counter.n} - KSL phrase board | Deaf-Verified`
       : 'Counter not found | Deaf-Verified';
   }
-  if (path === '/start') return 'Create your counter | Deaf-Verified';
-  if (path === '/dashboard') return 'Business dashboard | Deaf-Verified';
-  if (path === '/directory') return 'Directory | Deaf-Verified';
+  if (path === '/start' || path === '/dashboard') return 'Create a counter | Deaf-Verified';
+  if (path === '/directory') return 'Find a counter | Deaf-Verified';
   return 'Page not found | Deaf-Verified';
 }
 
@@ -65,7 +63,6 @@ export default function App() {
       case '/c':
         return <BusinessPage />;
       case '/start':
-        return <StartPage />;
       case '/dashboard':
         return <DashboardPage />;
       case '/directory':
