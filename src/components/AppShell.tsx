@@ -10,6 +10,8 @@ interface AppShellProps {
 export function AppShell({ title, children }: AppShellProps) {
   const path = usePath();
   const mainRef = useRef<HTMLElement>(null);
+  const route = path.split('#')[0];
+  const isCounterPage = (route.startsWith('/b/') && !route.endsWith('/card')) || route === '/c';
   const isFirstRender = useRef(true);
 
   useEffect(() => {
@@ -35,7 +37,7 @@ export function AppShell({ title, children }: AppShellProps) {
         <h1 className="sr-only">{title}</h1>
         {children}
       </main>
-      <Footer />
+      {!isCounterPage && <Footer />}
     </div>
   );
 }

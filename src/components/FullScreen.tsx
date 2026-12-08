@@ -1,13 +1,26 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { RotateCw, X } from 'lucide-react';
+import { staffReplies } from '@/data';
+import { noBreakHyphen } from '@/lib/noBreak';
 
-interface FullScreenProps {
-  label: string;
-  onClose: () => void;
-  children: ReactNode;
+export interface StaffCard {
+  english: string;
+  kiswahili?: string;
 }
 
-export function FullScreen({ label, onClose, children }: FullScreenProps) {
+interface ShowToStaffProps {
+  card: StaffCard;
+  onClose: () => void;
+}
+
+/**
+ * Full-screen card for staff: the phrase fills the screen in navy and amber.
+ * Flip turns it 180° so a phone lying flat on the counter reads the right way
+ * up for the cashier. Staff answer with one tap.
+ */
+export function ShowToStaff({ card, onClose }: ShowToStaffProps) {
+  const [flipped, setFlipped] = useState(false);
+  const [reply, setReply] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
@@ -16,14 +29,15 @@ export function FullScreen({ label, onClose, children }: FullScreenProps) {
   useEffect(() => {
     restoreRef.current = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
-
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCloseRef.current();
     };
     document.addEventListener('keydown', onKey);
-
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
       restoreRef.current?.focus();
     };
   }, []);
@@ -32,26 +46,70 @@ export function FullScreen({ label, onClose, children }: FullScreenProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={label}
-      className="fixed inset-0 z-50 flex flex-col bg-white"
+      aria-label="Shown to staff"
+      className="fixed inset-0 z-[60] flex flex-col bg-navy text-white"
     >
-      <div className="flex items-center justify-between border-b-2 border-navy/10 px-4 py-3">
-        <p className="font-bold text-navy-soft">{label}</p>
+      <div className="flex items-center justify-between gap-2 px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <button
-          ref={closeRef}
           type="button"
-          onClick={onClose}
-          className="inline-flex min-h-12 min-w-12 items-center justify-center gap-2 rounded-xl bg-navy px-4 font-bold text-white transition-colors duration-150 hover:bg-navy-soft"
+          onClick={() => setFlipped((f) => !f)}
+          aria-pressed={flipped}
+          className="btn bg-white/10 text-white hover:bg-white/20"
         >
-          <X aria-hidden="true" className="h-6 w-6" />
+          <RotateCw aria-hidden="true" className="h-5 w-5" />
+          {flipped ? 'Flip back' : 'Flip for staff'}
+        </button>
+        <button ref={closeRef} type="button" onClick={onClose} className="btn bg-white text-navy hover:bg-white/90">
+          <X aria-hidden="true" className="h-5 w-5" />
           Close
         </button>
       </div>
+
       <div
-        onClick={onClose}
-        className="flex flex-1 cursor-default flex-col items-center justify-center overflow-auto px-4 py-4 text-center sm:py-6"
+        className={`flex flex-1 flex-col justify-center px-6 py-8 transition-transform duration-300 motion-reduce:transition-none ${
+          flipped ? 'rotate-180' : ''
+        }`}
       >
-        {children}
+        <p
+          className="break-words font-display font-extrabold tracking-[-0.03em] text-white"
+          style={{ fontSize: 'clamp(2.25rem, 6vw, 4.5rem)', lineHeight: 1.05 }}
+        >
+          {noBreakHyphen(card.english)}
+        </p>
+        {card.kiswahili && (
+          <p
+            className="mt-4 break-words font-display font-bold text-amber"
+            style={{ fontSize: 'clamp(1.5rem, 3.6vw, 2.75rem)', lineHeight: 1.1 }}
+          >
+            {noBreakHyphen(card.kiswahili)}
+          </p>
+        )}
+        {reply && (
+          <p className="mt-10 rounded-2xl bg-white px-5 py-4 font-display text-2xl font-bold text-navy sm:text-3xl" aria-live="assertive">
+            <span className="block text-sm font-semibold text-navy-soft">Staff reply</span>
+            {reply}
+          </p>
+        )}
+      </div>
+
+      <div className="border-t border-white/15 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <p className="text-sm font-semibold text-white/70">Staff: tap to reply</p>
+        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {staffReplies.map((r) => (
+            <button
+              key={r.english}
+              type="button"
+              onClick={() => {
+                setReply(r.english);
+                setFlipped(false);
+              }}
+              aria-pressed={reply === r.english}
+              className={`btn ${reply === r.english ? 'bg-amber text-navy' : 'bg-white/10 text-white hover:bg-white/20'}`}
+            >
+              {r.english}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
