@@ -1,4 +1,8 @@
 import {
+  BookOpen,
+  Coffee,
+  Receipt,
+  UtensilsCrossed,
   Banknote,
   CalendarDays,
   ClipboardList,
@@ -28,6 +32,10 @@ export const iconsByName: Record<
   string,
   ComponentType<{ className?: string }>
 > = {
+  BookOpen,
+  Coffee,
+  Receipt,
+  UtensilsCrossed,
   Banknote,
   CalendarDays,
   ClipboardList,

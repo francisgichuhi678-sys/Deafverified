@@ -1,6 +1,6 @@
 import { seedBusinesses, phrases, type Business } from '@/data';
 
-const STORAGE_KEY = 'deaf-verified:businesses:v2';
+const STORAGE_KEY = 'deaf-verified:businesses:v3';
 const CONFIG_KEY = 'deaf-verified:counter-configs';
 
 export function getBusinesses(): Business[] {

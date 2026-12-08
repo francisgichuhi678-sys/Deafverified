@@ -1,4 +1,4 @@
-import { phrases, type Business, type BusinessCategory } from '@/data';
+import { normaliseCategory, phrases, type Business, type BusinessCategory } from '@/data';
 import type { CounterConfig } from '@/lib/storage';
 
 /**
@@ -15,13 +15,6 @@ export interface SharedCounter {
   p: string[]; // enabled phrase ids
 }
 
-const CATEGORIES: BusinessCategory[] = [
-  'Clinic',
-  'Pharmacy',
-  'Salon',
-  'Bank branch',
-  'Shop',
-];
 
 const MY_COUNTERS_KEY = 'deaf-verified:my-counters';
 
@@ -58,9 +51,7 @@ export function decodeCounter(search: string): SharedCounter | null {
     const raw = JSON.parse(fromBase64Url(d)) as Partial<SharedCounter>;
     const name = clean(raw.n, 80);
     if (!name) return null;
-    const category = CATEGORIES.includes(raw.c as BusinessCategory)
-      ? (raw.c as BusinessCategory)
-      : 'Shop';
+    const category = normaliseCategory(raw.c);
     const validIds = new Set(phrases.map((p) => p.id));
     return {
       v: 1,
@@ -102,7 +93,9 @@ export function getMyCounters(): SharedCounter[] {
   try {
     const raw = window.localStorage.getItem(MY_COUNTERS_KEY);
     const list: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(list) ? (list as SharedCounter[]) : [];
+    return Array.isArray(list)
+      ? (list as SharedCounter[]).map((c) => ({ ...c, c: normaliseCategory(c.c) }))
+      : [];
   } catch {
     return [];
   }

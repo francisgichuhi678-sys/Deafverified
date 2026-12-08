@@ -13,3 +13,4 @@ const clipFiles: Record<string, string> = {
 export function clipSrc(phraseId: string): string {
   return `/signs/${clipFiles[phraseId] ?? phraseId}.mp4`;
 }
+
