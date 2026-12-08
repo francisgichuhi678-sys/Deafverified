@@ -79,6 +79,7 @@ export function CounterConversation({
 
   const home = (
     <HomeChoices
+      compact={variant === 'page'}
       onWrite={() => startCompose('customer')}
       onStaffReply={() => startCompose('staff')}
     />
@@ -96,7 +97,7 @@ export function CounterConversation({
             <button
               type="button"
               onClick={onExitCounter}
-              className="inline-flex min-h-12 items-center rounded-full border-2 border-navy bg-white px-4 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+              className="inline-flex min-h-12 items-center rounded-full border-[1.5px] border-navy/15 bg-white px-4 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
             >
               <Monitor aria-hidden="true" className="mr-2 h-5 w-5" />
               Exit counter mode
@@ -131,9 +132,9 @@ export function CounterConversation({
   }
 
   return (
-    <section aria-labelledby="conversation-heading" className="mt-10">
-      <h2 id="conversation-heading" className="text-2xl font-bold">
-        Counter conversation
+    <section aria-labelledby="conversation-heading" className="mt-12">
+      <h2 id="conversation-heading" className="text-xl font-bold">
+        Write to each other
       </h2>
       {view.kind === 'home' && <div className="mt-4">{home}</div>}
       {view.kind === 'compose' && (
@@ -161,33 +162,62 @@ export function CounterConversation({
 }
 
 function HomeChoices({
+  compact = false,
   onWrite,
   onStaffReply,
 }: {
+  compact?: boolean;
   onWrite: () => void;
   onStaffReply: () => void;
 }) {
+  if (compact) {
+    return (
+      <div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button
+            type="button"
+            onClick={onWrite}
+            className="flex min-h-20 items-center gap-3 rounded-[20px] bg-teal px-5 text-left text-lg font-bold text-white transition duration-150 hover:bg-teal-dark active:scale-[0.98]"
+          >
+            <PenLine aria-hidden="true" className="h-6 w-6 shrink-0" />
+            I want to write a message
+          </button>
+          <button
+            type="button"
+            onClick={onStaffReply}
+            className="flex min-h-20 items-center gap-3 rounded-[20px] bg-white px-5 text-left text-lg font-bold text-navy ring-[1.5px] ring-navy/15 transition duration-150 hover:ring-teal active:scale-[0.98]"
+          >
+            <Reply aria-hidden="true" className="h-6 w-6 shrink-0 text-teal" />
+            Staff: reply to the customer
+          </button>
+        </div>
+        <p className="mt-3 text-sm text-navy-soft">
+          One screen, passed back and forth. Nothing is sent or saved.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-full flex-col items-center gap-6">
       <button
         type="button"
         onClick={onWrite}
-        className="flex min-h-32 w-full max-w-md items-center justify-center gap-3 rounded-2xl border-2 border-navy bg-white p-6 text-2xl font-bold transition-colors duration-150 hover:bg-teal-tint"
+        className="flex min-h-32 w-full max-w-md items-center justify-center gap-3 rounded-[24px] bg-teal p-6 text-2xl font-bold text-white transition-colors duration-150 hover:bg-teal-dark"
       >
-        <PenLine aria-hidden="true" className="h-8 w-8 text-teal" />
+        <PenLine aria-hidden="true" className="h-8 w-8" />
         I want to write
       </button>
       <button
         type="button"
         onClick={onStaffReply}
-        className="flex min-h-32 w-full max-w-md items-center justify-center gap-3 rounded-2xl border-2 border-navy bg-white p-6 text-2xl font-bold transition-colors duration-150 hover:bg-teal-tint"
+        className="flex min-h-32 w-full max-w-md items-center justify-center gap-3 rounded-[24px] bg-white p-6 text-2xl font-bold text-navy ring-[1.5px] ring-navy/15 transition-colors duration-150 hover:ring-teal"
       >
         <Reply aria-hidden="true" className="h-8 w-8 text-teal" />
         Staff reply
       </button>
       <p className="text-center text-navy-soft">
-        One screen, passed back and forth. Counter mode keeps it on the
-        business&apos;s device.
+        One screen, passed back and forth on the business&apos;s device.
       </p>
     </div>
   );
@@ -228,7 +258,7 @@ function ComposeScreen({
         rows={3}
         autoFocus
         style={{ fontSize: '24px' }}
-        className="mt-4 w-full max-w-xl rounded-2xl border-2 border-navy bg-white p-4"
+        className="mt-4 w-full max-w-xl rounded-2xl border-[1.5px] border-navy/15 bg-white p-4"
         onClick={(event) => event.stopPropagation()}
       ></textarea>
       <button
@@ -287,7 +317,7 @@ function ShownScreen({ role, text, onReplyAgain, onDone }: ShownScreenProps) {
               event.stopPropagation();
               onReplyAgain();
             }}
-            className="inline-flex min-h-14 items-center rounded-full border-2 border-navy bg-white px-6 text-xl font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+            className="inline-flex min-h-14 items-center rounded-full border-[1.5px] border-navy/15 bg-white px-6 text-xl font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
           >
             Reply again
           </button>

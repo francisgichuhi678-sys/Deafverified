@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, usePath } from '@/router';
-import { useRole, type Role } from '@/lib/role';
 import { Menu, X } from 'lucide-react';
 
 interface NavItem {
@@ -8,41 +7,37 @@ interface NavItem {
   label: string;
 }
 
-const roleNavItems: Record<Role, NavItem[]> = {
-  customer: [
-    { to: '/directory', label: 'Find a counter' },
-    { to: '/#how', label: 'How it works' },
-    { to: '/start', label: 'For businesses' },
-  ],
-  business: [
-    { to: '/start', label: 'Create a counter' },
-    { to: '/dashboard', label: 'Example dashboard' },
-    { to: '/directory', label: 'Find a counter' },
-  ],
-};
+const navItems: NavItem[] = [
+  { to: '/directory', label: 'Find a counter' },
+  { to: '/#how', label: 'How it works' },
+  { to: '/dashboard', label: 'Example dashboard' },
+];
 
-const ROLE_LABELS: Record<Role, string> = {
-  customer: 'Customer',
-  business: 'Business',
-};
+const CONTACT_EMAIL = 'deafverified0@gmail.com';
+
+function Logo({ className = 'h-11' }: { className?: string }) {
+  return (
+    <Link to="/" className="flex shrink-0 items-center rounded-xl" ariaLabel="Deaf-Verified home">
+      <img src="/deaf-verified-logo.svg" alt="Deaf-Verified" className={`${className} w-auto`} />
+    </Link>
+  );
+}
 
 export function Header() {
   const path = usePath();
-  const [role, setRoleState] = useRole();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
-  const onBusinessPage = path.startsWith('/b/');
+  const onCounterPage = path.startsWith('/b/') || path === '/c';
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [path, role]);
+  }, [path]);
 
   useEffect(() => {
-    if (!menuOpen || onBusinessPage) return;
+    if (!menuOpen) return;
     firstLinkRef.current?.focus();
-
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false);
@@ -51,145 +46,89 @@ export function Header() {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [menuOpen, onBusinessPage]);
+  }, [menuOpen]);
 
-  const isActive = (to: string) => {
-    if (to.startsWith('/#')) return false;
-    return path === to || path.startsWith(to + '/');
-  };
+  const isActive = (to: string) => !to.startsWith('/#') && (path === to || path.startsWith(to + '/'));
 
-  if (onBusinessPage) {
+  // A customer who scanned a counter QR code needs the board, not the site menu.
+  if (onCounterPage) {
     return (
-      <header className="no-print sticky top-0 z-40 border-b-2 border-navy/10 bg-cream">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <Link
-            to="/"
-            className="flex items-center rounded-xl font-bold text-navy"
-            ariaLabel="Deaf-Verified home"
-          >
-            <img
-              src="/deaf-verified-logo.svg"
-              alt="Deaf-Verified"
-              className="h-12 w-auto"
-            />
-          </Link>
+      <header className="no-print border-b border-navy/10 bg-cream">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+          <Logo className="h-9" />
           <Link
             to="/directory"
-            className="inline-flex min-h-12 items-center rounded-xl px-3 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+            className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-bold text-navy-soft transition-colors duration-150 hover:bg-navy/5 hover:text-navy"
           >
-            Find other counters
+            Other counters
           </Link>
         </div>
       </header>
     );
   }
 
-  const items = roleNavItems[role];
-
-  const navLink = (item: NavItem, mobile: boolean) => (
-    <Link
-      key={item.to}
-      to={item.to}
-      className={
-        mobile
-          ? `flex min-h-12 items-center rounded-xl px-3 font-bold transition-colors duration-150 ${
-              isActive(item.to)
-                ? 'bg-navy text-white'
-                : 'text-navy hover:bg-teal-tint'
-            }`
-          : `inline-flex min-h-12 items-center rounded-xl px-3 font-bold transition-colors duration-150 ${
-              isActive(item.to)
-                ? 'bg-navy text-white'
-                : 'text-navy hover:bg-teal-tint'
-            }`
-      }
-      ariaLabel={isActive(item.to) ? `${item.label} (current page)` : item.label}
-    >
-      {item.label}
-    </Link>
-  );
+  const linkClass = (to: string) =>
+    `inline-flex min-h-11 items-center rounded-full px-4 font-bold transition-colors duration-150 ${
+      isActive(to) ? 'bg-navy/[0.07] text-navy' : 'text-navy-soft hover:text-navy'
+    }`;
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b-2 border-navy/10 bg-cream">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link
-          to="/"
-          className="flex items-center rounded-xl font-bold text-navy"
-          ariaLabel="Deaf-Verified home"
-        >
-          <img
-            src="/deaf-verified-logo.svg"
-            alt="Deaf-Verified"
-            className="h-12 w-auto"
-          />
-        </Link>
+    <header className="no-print sticky top-0 z-40 border-b border-navy/10 bg-cream/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Logo />
 
-        <nav
-          aria-label="Main navigation"
-          className="hidden items-center gap-1 min-[900px]:flex"
-        >
-          {items.map((item) => navLink(item, false))}
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 min-[900px]:flex">
+          {navItems.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={linkClass(item.to)}
+              ariaLabel={isActive(item.to) ? `${item.label} (current page)` : item.label}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setRoleState(role === 'business' ? 'customer' : 'business')}
-            className="hidden min-h-12 items-center rounded-xl px-3 font-bold text-teal transition-colors duration-150 hover:bg-teal-tint min-[900px]:inline-flex"
+        <div className="flex items-center gap-2">
+          <Link
+            to="/start"
+            className="hidden min-h-11 items-center rounded-full bg-teal px-5 font-bold text-white transition-colors duration-150 hover:bg-teal-dark sm:inline-flex"
           >
-            Viewing as {ROLE_LABELS[role]} · Switch
-          </button>
+            Create a counter
+          </Link>
           <button
             ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy px-4 font-bold text-white transition-colors duration-150 hover:bg-navy-soft min-[900px]:hidden"
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full text-navy transition-colors duration-150 hover:bg-navy/5 min-[900px]:hidden"
           >
-            {menuOpen ? (
-              <X aria-hidden="true" className="h-6 w-6" />
-            ) : (
-              <Menu aria-hidden="true" className="h-6 w-6" />
-            )}
-            Menu
+            {menuOpen ? <X aria-hidden="true" className="h-6 w-6" /> : <Menu aria-hidden="true" className="h-6 w-6" />}
           </button>
         </div>
       </div>
 
       {menuOpen && (
-        <div
-          id="mobile-menu"
-          className="border-t-2 border-navy/10 bg-cream min-[900px]:hidden"
-        >
-          <nav aria-label="Mobile navigation">
-            <ul className="mx-auto max-w-6xl space-y-1 px-4 pb-4 pt-2 sm:px-6">
-              {items.map((item, index) => (
-                <li key={item.to}>
-                  <span
-                    ref={index === 0 ? firstLinkRef as never : undefined}
-                    tabIndex={-1}
-                    aria-hidden="true"
-                    className="block h-0"
-                  />
-                  {navLink(item, true)}
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-6">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                setRoleState(role === 'business' ? 'customer' : 'business');
-              }}
-              className="flex min-h-12 w-full items-center rounded-xl px-3 font-bold text-teal transition-colors duration-150 hover:bg-teal-tint"
-            >
-              Viewing as {ROLE_LABELS[role]} · Switch
-            </button>
-          </div>
-        </div>
+        <nav id="mobile-menu" aria-label="Mobile navigation" className="border-t border-navy/10 min-[900px]:hidden">
+          <ul className="mx-auto max-w-6xl space-y-1 px-4 py-3 sm:px-6">
+            {[{ to: '/start', label: 'Create a counter' }, ...navItems].map((item, index) => (
+              <li key={item.to}>
+                <Link
+                  to={item.to}
+                  ref={index === 0 ? firstLinkRef : undefined}
+                  className={`flex min-h-12 items-center rounded-2xl px-4 font-bold ${
+                    index === 0 ? 'bg-teal text-white' : isActive(item.to) ? 'bg-navy/[0.07]' : 'hover:bg-navy/5'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
     </header>
   );
@@ -197,29 +136,42 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="no-print mt-16 border-t-2 border-navy/10 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-8 md:flex-row md:justify-between">
-          <div className="max-w-sm">
-            <img
-              src="/deaf-verified-logo.svg"
-              alt="Deaf-Verified"
-              className="h-10 w-auto"
-            />
-            <p className="mt-2">
-              Every counter, ready for every customer. Kenyan Sign Language
-              phrase videos at the counter.
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-10 border-t border-navy/10 pt-6">
-          <p className="text-sm text-navy-soft">
-            Pilot with sample data. We don&apos;t collect personal data. Not an
-            interpreter: for medical, legal or money matters, book a qualified
-            KSL interpreter.
+    <footer className="no-print mt-20 bg-navy text-white">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="max-w-sm">
+          <img src="/deaf-verified-logo-on-navy.svg" alt="Deaf-Verified" className="h-10 w-auto" />
+          <p className="mt-4 text-white/80">
+            A Deaf-led pilot in Nairobi. QR phrase boards with Kenyan Sign Language
+            clips, so the first conversation at any counter is easy.
           </p>
         </div>
+        <div>
+          <h2 className="font-bold">For businesses</h2>
+          <ul className="mt-3 space-y-2 text-white/80">
+            <li><Link to="/start" className="hover:text-white hover:underline">Create a counter</Link></li>
+            <li><Link to="/dashboard" className="hover:text-white hover:underline">Example dashboard</Link></li>
+            <li>
+              <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Nairobi pilot')}`} className="hover:text-white hover:underline">
+                Request a pilot visit
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="font-bold">For customers</h2>
+          <ul className="mt-3 space-y-2 text-white/80">
+            <li><Link to="/directory" className="hover:text-white hover:underline">Find a counter</Link></li>
+            <li><Link to="/#how" className="hover:text-white hover:underline">How it works</Link></li>
+            <li><a href={`mailto:${CONTACT_EMAIL}`} className="break-all hover:text-white hover:underline">{CONTACT_EMAIL}</a></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-white/60 sm:px-6">
+          Directory listings are examples during the pilot. We don&apos;t collect personal
+          data. Not an interpreter: for medical, legal or money matters, book a qualified
+          KSL interpreter.
+        </p>
       </div>
     </footer>
   );

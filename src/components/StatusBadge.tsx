@@ -19,7 +19,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
 
   if (status === 'in-progress') {
     return (
-      <p className="inline-flex items-center gap-2 rounded-full border-2 border-navy bg-white px-4 py-2 font-bold text-navy">
+      <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-navy/15 bg-white px-4 py-2 font-bold text-navy">
         <span
           aria-hidden="true"
           className="inline-block h-3 w-3 rounded-full border-2 border-navy"
