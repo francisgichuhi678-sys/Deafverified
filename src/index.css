@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-navy: #0b2545;
+  --color-navy-soft: #3e5470;
+  --color-teal: #0b7a6f;
+  --color-teal-dark: #085f57;
+  --color-teal-tint: #e2f1ef;
+  --color-amber: #f5b700;
+  --color-amber-tint: #fdf0c2;
+  --color-cream: #faf8f3;
+  --color-error: #b3261e;
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  @apply bg-cream font-sans text-navy antialiased;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--color-teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  @apply absolute left-4 top-4 z-50 rounded-xl bg-navy px-4 py-3 font-bold text-white;
+  transform: translateY(-200%);
+  transition: transform 150ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  #print-counter-card {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: max-content;
+    padding: 1rem;
+  }
+}
+
+@page {
+  size: A5;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    height: auto;
+  }
+  #print-phrase-card {
+    max-width: 128mm;
+    max-height: 190mm;
+    margin: 0 auto;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    overflow: hidden;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-counter-card,
+  #print-counter-card *,
+  #print-phrase-card,
+  #print-phrase-card * {
+    visibility: visible;
+  }
+}
