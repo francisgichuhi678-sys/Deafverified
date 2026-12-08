@@ -1,179 +1,132 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link } from '@/router';
 import { AppShell } from '@/components/AppShell';
-import { getBusinesses } from '@/lib/storage';
-import {
-  CATEGORY_META,
-  STATUS_META,
-  type Business,
-  type BusinessCategory,
-} from '@/data';
-import { ArrowRight, MapPin, Search } from 'lucide-react';
-
-function dedupe(values: string[]): string[] {
-  return Array.from(new Set(values)).sort();
-}
+import { StatusBadge } from '@/components/StatusBadge';
+import { getBusinesses, getCounterConfig } from '@/lib/storage';
+import { CATEGORIES, CATEGORY_META, categoryTiles, phrases, type Business, type BusinessCategory } from '@/data';
+import { ChevronDown, Info, MapPin, Search } from 'lucide-react';
 
 export function DirectoryPage() {
   const businesses = getBusinesses();
-
-  const areas = useMemo(
-    () =>
-      dedupe(
-        businesses.map(
-          (business) => business.area.split(',').slice(-1)[0].trim()
-        )
-      ),
-    [businesses]
-  );
-  const categories = useMemo(
-    () => dedupe(businesses.map((business) => business.category)),
-    [businesses]
-  );
-
   const [query, setQuery] = useState('');
-  const [area, setArea] = useState('all');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState<BusinessCategory | 'all'>('all');
+  const [open, setOpen] = useState<string | null>(null);
 
-  const matches = (business: Business) => {
+  const matches = (b: Business) => {
     const q = query.trim().toLowerCase();
-    const textMatch =
-      q === '' ||
-      business.name.toLowerCase().includes(q) ||
-      business.summary.toLowerCase().includes(q) ||
-      business.services.some((service) => service.toLowerCase().includes(q));
-    const areaMatch = area === 'all' || business.area.endsWith(area);
-    const categoryMatch = category === 'all' || business.category === category;
-    return textMatch && areaMatch && categoryMatch;
+    const textMatch = q === '' || b.name.toLowerCase().includes(q) || b.area.toLowerCase().includes(q);
+    return textMatch && (category === 'all' || b.category === category);
   };
-
   const results = businesses.filter(matches);
 
-  const selectClass =
-    'mt-2 w-full rounded-2xl border-[1.5px] border-navy/20 bg-white p-3 font-bold';
+  const phraseCount = (b: Business) =>
+    getCounterConfig(b.slug, categoryTiles[b.category]).enabledPhrases.filter((id) => phrases.some((p) => p.id === id)).length;
 
   return (
-    <AppShell title="Directory of Deaf-Verified businesses">
-      <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-        <h1 className="text-4xl font-bold tracking-[-0.01em]">Find a counter</h1>
+    <AppShell title="Find a counter | Deaf-Verified">
+      <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+        <h1 className="text-4xl font-extrabold">Find a counter</h1>
         <p className="mt-3 max-w-prose text-lg text-navy-soft">
           Places in Nairobi with a Kenyan Sign Language phrase board at the counter.
         </p>
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-amber-tint px-3 py-1 text-sm font-bold text-navy">
-          These are example listings while the pilot starts
-        </p>
 
-        <form
-          role="search"
-          aria-label="Filter businesses"
-          onSubmit={(event) => event.preventDefault()}
-          className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr]"
-        >
-          <div className="sm:col-span-2 lg:col-span-1">
-            <label htmlFor="directory-search" className="block font-bold">
-              Search
-            </label>
+        <div role="note" className="mt-6 flex gap-3 rounded-2xl border border-teal/20 bg-teal-tint px-4 py-3 text-navy">
+          <Info aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-teal-dark" />
+          <p>
+            <span className="font-semibold">Sample pilot listings.</span> These businesses are examples while the first
+            Nairobi businesses join. Real listings appear as counters are set up and visited by Deaf reviewers.
+          </p>
+        </div>
+
+        <form role="search" aria-label="Filter counters" onSubmit={(e) => e.preventDefault()} className="mt-8">
+          <label htmlFor="directory-search" className="sr-only">Search by business name or neighbourhood</label>
+          <div className="relative">
+            <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-navy-soft" />
             <input
               id="directory-search"
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Name or service"
-              className="mt-2 w-full rounded-2xl border-[1.5px] border-navy/20 bg-white p-3"
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search by name or neighbourhood, e.g. Westlands, Kilimani, CBD, Karen"
+              className="field min-h-12 pl-12"
             />
           </div>
-          <div>
-            <label htmlFor="filter-area" className="block font-bold">
-              Area
-            </label>
-            <select
-              id="filter-area"
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-              className={selectClass}
-            >
-              <option value="all">All areas</option>
-              {areas.map((a) => (
-                <option key={a} value={a}>
-                  {a}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="filter-type" className="block font-bold">
-              Type
-            </label>
-            <select
-              id="filter-type"
-              value={category}
-              onChange={(event) => setCategory(event.target.value)}
-              className={selectClass}
-            >
-              <option value="all">All types</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_META[c as BusinessCategory] ?? c}
-                </option>
-              ))}
-            </select>
+          <div role="group" aria-label="Category" className="mt-3 flex flex-wrap gap-2">
+            {[{ id: 'all' as const, label: 'All' }, ...CATEGORIES].map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={category === c.id}
+                onClick={() => setCategory(c.id)}
+                className={`btn min-h-11 rounded-full px-4 text-sm ${category === c.id ? 'bg-navy text-white' : 'btn-secondary'}`}
+              >
+                {c.label}
+              </button>
+            ))}
           </div>
           <p className="sr-only" role="status" aria-live="polite">
-            {results.length} {results.length === 1 ? 'business' : ' businesses'} match.
+            {results.length} {results.length === 1 ? 'counter' : 'counters'} found.
           </p>
         </form>
 
         {results.length === 0 ? (
-          <div className="mt-8 rounded-2xl border-[1.5px] border-navy/15 bg-white p-8 text-center">
-            <Search aria-hidden="true" className="mx-auto h-8 w-8 text-navy-soft" />
-            <p className="mt-3 font-bold">
-              No businesses match those filters.
-            </p>
-            <p className="mt-2 text-navy-soft">
-              Try clearing the search or choosing &quot;All areas&quot; and
-              &quot;All types&quot; to see every listing.
-            </p>
+          <div className="card mt-8 p-8 text-center">
+            <p className="font-semibold">No counters match “{query}”.</p>
+            <p className="mt-2 text-navy-soft">Try another neighbourhood, or show all categories.</p>
             <button
               type="button"
               onClick={() => {
                 setQuery('');
-                setArea('all');
                 setCategory('all');
               }}
-              className="mt-4 inline-flex min-h-12 items-center rounded-full border-[1.5px] border-navy/15 bg-white px-6 font-bold text-navy transition-colors duration-150 hover:bg-teal-tint"
+              className="btn btn-secondary mt-4"
             >
-              Clear all filters
+              Clear search
             </button>
           </div>
         ) : (
           <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            {results.map((business) => (
-              <li key={business.slug}>
-                <Link
-                  to={`/b/${business.slug}`}
-                  className="group flex h-full flex-col rounded-[24px] bg-white p-6 ring-1 ring-navy/10 transition duration-150 hover:ring-[1.5px] hover:ring-teal"
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span>
-                      <span className="block text-xl font-bold">{business.name}</span>
-                      <span className="mt-1 flex items-center gap-1 text-navy-soft">
-                        <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" />
-                        {business.area}
-                      </span>
+            {results.map((b) => {
+              const expanded = open === b.slug;
+              return (
+                <li key={b.slug} className="card flex flex-col p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={b.status} />
+                    <span className="rounded-full bg-canvas px-2.5 py-1 text-xs font-semibold text-navy-soft">Example</span>
+                  </div>
+                  <h2 className="mt-3 text-xl font-bold">{b.name}</h2>
+                  <p className="mt-1 text-sm text-navy-soft">{CATEGORY_META[b.category]}</p>
+                  <div className="mt-3 flex flex-wrap gap-2 text-sm">
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-canvas px-2.5 py-1 font-medium">
+                      <MapPin aria-hidden="true" className="h-4 w-4 text-navy-soft" />
+                      {b.area.split(',')[0]}
                     </span>
-                    <span className="shrink-0 rounded-full bg-cream px-3 py-1 text-xs font-bold text-navy-soft">
-                      Example: {STATUS_META[business.status].label}
+                    <span className="inline-flex items-center rounded-lg bg-teal-tint px-2.5 py-1 font-medium text-teal-dark">
+                      {phraseCount(b)} KSL phrases
                     </span>
-                  </span>
-                  <span className="mt-4 block flex-1 text-navy-soft">{business.summary}</span>
-                  <span className="mt-4 block text-sm text-navy-soft">{business.services.join(', ')}</span>
-                  <span className="mt-5 inline-flex items-center gap-2 font-bold text-teal group-hover:text-teal-dark">
-                    Open phrase board
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
-              </li>
-            ))}
+                  </div>
+                  {expanded && (
+                    <div id={`details-${b.slug}`} className="mt-4 border-t border-line pt-4">
+                      <p className="text-navy-soft">{b.summary}</p>
+                      <p className="mt-2 text-sm"><span className="font-semibold">Services:</span> {b.services.join(', ')}</p>
+                    </div>
+                  )}
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    <Link to={`/b/${b.slug}`} className="btn btn-primary">Open Counter Board</Link>
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={`details-${b.slug}`}
+                      onClick={() => setOpen(expanded ? null : b.slug)}
+                      className="btn btn-secondary"
+                    >
+                      {expanded ? 'Hide details' : 'View Details'}
+                      <ChevronDown aria-hidden="true" className={`h-4 w-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
