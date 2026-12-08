@@ -62,7 +62,7 @@ export function HeroPreview() {
                   }`}
                 >
                   <span aria-hidden="true">{pictogramFor(p.id)}</span>
-                  {noBreakHyphen(p.short)}
+                  <span>{noBreakHyphen(p.short)}</span>
                 </button>
               </li>
             ))}
