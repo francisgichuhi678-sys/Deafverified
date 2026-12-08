@@ -5,11 +5,11 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: 'var(--color-navy)',
-          soft: 'var(--color-navy-soft)',
+          DEFAULT: 'rgb(11 37 69 / <alpha-value>)',
+          soft: 'rgb(62 84 112 / <alpha-value>)',
         },
         teal: {
-          DEFAULT: 'var(--color-teal)',
+          DEFAULT: 'rgb(11 122 111 / <alpha-value>)',
           dark: 'var(--color-teal-dark)',
           tint: 'var(--color-teal-tint)',
         },
@@ -17,7 +17,7 @@ export default {
           DEFAULT: 'var(--color-amber)',
           tint: 'var(--color-amber-tint)',
         },
-        cream: 'var(--color-cream)',
+        cream: 'rgb(250 248 243 / <alpha-value>)',
         error: 'var(--color-error)',
       },
       fontFamily: {
