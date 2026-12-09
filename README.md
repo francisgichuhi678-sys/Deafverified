@@ -38,6 +38,15 @@ npm run build      # production build in dist/
 Built with React, TypeScript, Vite and Tailwind CSS. Every push to `main` is
 built and deployed to GitHub Pages by `.github/workflows/deploy.yml`.
 
+## License
+
+The **source code** is released under the [MIT License](LICENSE).
+
+The **Kenyan Sign Language video clips** (`public/signs/`), the **Deaf-Verified
+name, logo and badge** (`public/*.svg`, `public/*.png`) and other brand assets
+are **not** covered by the MIT License. They are © 2026 Francis Gichuhi, all
+rights reserved. Please ask before reusing them: deafverified0@gmail.com.
+
 ## Contact
 
 deafverified0@gmail.com
