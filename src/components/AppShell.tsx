@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Header, Footer } from '@/components/Layout';
 import { usePath } from '@/router';
+import { StagingBanner } from '@/components/StagingBanner';
 
 interface AppShellProps {
   title: string;
@@ -27,6 +28,7 @@ export function AppShell({ title, children }: AppShellProps) {
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
+      <StagingBanner />
       <Header />
       <main
         id="main-content"
