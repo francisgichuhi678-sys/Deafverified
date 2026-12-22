@@ -30,4 +30,7 @@ if (process.env.VITE_DEPLOY_ENV === 'staging') {
   rmSync(join(dist, 'sitemap.xml'), { force: true });
   rmSync(join(dist, 'CNAME'), { force: true });
   console.log('postbuild: staging build, robots.txt blocks indexing');
+} else {
+  // GitHub Pages cannot use _headers, so keep the live site free of it.
+  rmSync(join(dist, '_headers'), { force: true });
 }
