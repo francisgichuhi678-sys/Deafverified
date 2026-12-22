@@ -1,7 +1,7 @@
 // GitHub Pages serves static files only. Copy index.html to <route>.html for
 // every app route so /start or /b/afya-bora-clinic load directly with a 200,
 // and to 404.html so any other path still opens the app.
-import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 const dist = 'dist';
@@ -23,3 +23,11 @@ for (const route of routes) {
 for (const slug of slugs) copyFileSync(index, join(dist, 'b', slug, 'index.html'));
 copyFileSync(index, join(dist, '404.html'));
 console.log(`postbuild: ${routes.length} routes + 404.html`);
+
+// The staging site must never appear in search results or claim the live domain.
+if (process.env.VITE_DEPLOY_ENV === 'staging') {
+  writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');
+  rmSync(join(dist, 'sitemap.xml'), { force: true });
+  rmSync(join(dist, 'CNAME'), { force: true });
+  console.log('postbuild: staging build, robots.txt blocks indexing');
+}
