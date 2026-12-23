@@ -164,3 +164,33 @@ textarea:focus-visible,
     print-color-adjust: exact;
   }
 }
+
+/* Counter insights report: A4 portrait. While it is open, only the report prints. */
+@page report {
+  size: A4;
+  margin: 14mm;
+}
+@media print {
+  body:has(> #report-portal) > *:not(#report-portal) {
+    display: none !important;
+  }
+  #report-portal {
+    position: static !important;
+    background: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  #print-report {
+    page: report;
+    max-width: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+  }
+  #print-report,
+  #print-report * {
+    visibility: visible;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
