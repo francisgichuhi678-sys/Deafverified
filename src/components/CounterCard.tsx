@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Check, Copy, Download, ExternalLink, Eye, Hand, Pencil, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Check, Copy, Download, ExternalLink, Eye, FileText, Hand, Pencil, Trash2 } from 'lucide-react';
 import { CATEGORIES, phrases } from '@/data';
 import {
   STATUS_TEXT,
+  badgeState,
+  formatDate,
   getInsights,
   liveCounterUrl,
   rowToCounter,
@@ -10,6 +12,7 @@ import {
   type Insights,
 } from '@/lib/accounts';
 import { downloadStandee, qrDataUrl } from '@/lib/standee';
+import { InsightsReport } from '@/components/InsightsReport';
 
 const STATUS_STYLE: Record<CounterRow['status'], string> = {
   pilot: 'bg-amber-tint text-amber-ink',
@@ -59,6 +62,7 @@ export function CounterCard({ row, onEdit, onDelete }: CounterCardProps) {
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -92,7 +96,9 @@ export function CounterCard({ row, onEdit, onDelete }: CounterCardProps) {
     }
   };
 
+  const closeReport = useCallback(() => setReportOpen(false), []);
   const status = STATUS_TEXT[row.status];
+  const badge = badgeState(row);
   const top = insights?.top_phrases[0];
 
   return (
@@ -117,6 +123,18 @@ export function CounterCard({ row, onEdit, onDelete }: CounterCardProps) {
             </span>
           </div>
           <p className="mt-2 text-sm text-navy-soft">{status.explain}</p>
+          {badge.kind === 'valid' && (
+            <p className={`mt-1 text-sm font-semibold ${badge.soon ? 'text-amber-ink' : 'text-teal-dark'}`}>
+              Badge valid until {formatDate(badge.until)}
+              {badge.soon ? '. Book your re-audit soon.' : ''}
+            </p>
+          )}
+          {badge.kind === 'due' && (
+            <p className="mt-1 text-sm font-semibold text-error">
+              Your badge expired on {formatDate(badge.since)}. Customers now see "re-audit due". Contact the
+              Deaf-Verified team to book a re-audit.
+            </p>
+          )}
 
           <div className="mt-4 rounded-xl bg-canvas p-4">
             {insights ? (
@@ -160,6 +178,10 @@ export function CounterCard({ row, onEdit, onDelete }: CounterCardProps) {
               <Download aria-hidden="true" className="h-5 w-5" />
               {busy ? 'Preparing…' : 'Standee'}
             </button>
+            <button type="button" onClick={() => setReportOpen(true)} className="btn btn-secondary">
+              <FileText aria-hidden="true" className="h-5 w-5" />
+              Report
+            </button>
             <button type="button" onClick={copy} className="btn btn-secondary">
               {copied ? <Check aria-hidden="true" className="h-5 w-5" /> : <Copy aria-hidden="true" className="h-5 w-5" />}
               {copied ? 'Copied' : 'Copy link'}
@@ -189,6 +211,7 @@ export function CounterCard({ row, onEdit, onDelete }: CounterCardProps) {
           </div>
         </div>
       </div>
+      {reportOpen && <InsightsReport row={row} onClose={closeReport} />}
     </li>
   );
 }
