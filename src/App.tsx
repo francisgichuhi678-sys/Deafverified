@@ -5,6 +5,8 @@ import { BusinessPage } from '@/pages/BusinessPage';
 import { PhraseCardPage } from '@/pages/PhraseCardPage';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { DirectoryPage } from '@/pages/DirectoryPage';
+import { AccountPage } from '@/pages/AccountPage';
+import { LiveCounterPage } from '@/pages/LiveCounterPage';
 import { decodeCounter } from '@/lib/share';
 import { usePath } from '@/router';
 import { getBusinessBySlug } from '@/lib/storage';
@@ -32,6 +34,8 @@ function titleForPath(rawPath: string): string {
   }
   if (path === '/start' || path === '/dashboard') return 'Create a counter | Deaf-Verified';
   if (path === '/directory') return 'Find a counter | Deaf-Verified';
+  if (path === '/account') return 'Business account | Deaf-Verified';
+  if (path.startsWith('/v/')) return 'Counter | Deaf-Verified';
   return 'Page not found | Deaf-Verified';
 }
 
@@ -67,6 +71,10 @@ export default function App() {
         return <DashboardPage />;
       case '/directory':
         return <DirectoryPage />;
+      case '/account':
+        return <AccountPage />;
+      case path.startsWith('/v/') ? path : '/__nomatch_v__':
+        return <LiveCounterPage />;
       default:
         return (
           <AppShell title="Page not found">
