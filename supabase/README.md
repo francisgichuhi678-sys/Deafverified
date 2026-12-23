@@ -80,11 +80,15 @@ uploading the site code that reads `verified_at`. It is safe to run twice.
 `functions/notify-status` emails the owner when the team changes their status. The team's
 note is never included. Until it is deployed, the admin page says the owner was not emailed.
 
+First run `migrations/20261223190000_notify_target.sql`. It lets the function read the counter
+and owner email with the admin's own sign-in, so the function never needs the secret key.
+
 1. Resend > API Keys > Create: permission **Sending access**, domain **deafverified.tech** only.
 2. Supabase > Edge Functions > Secrets: add `RESEND_API_KEY` (paste the key yourself) and
    `DV_SITE_URL` = `https://deafverified-staging.pages.dev`.
 3. Supabase > Edge Functions > Deploy a new function > name `notify-status`, paste `index.ts`.
-   Keep "Verify JWT" on. The function also checks in the database that the caller is an admin.
+   Turn "Verify JWT" off: the function itself checks the caller's sign-in in the database and
+   refuses anyone who is not an admin.
 
 Never put the Resend key, or the service role key, in the website or a `VITE_` variable.
 
