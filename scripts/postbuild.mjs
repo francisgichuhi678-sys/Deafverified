@@ -9,7 +9,7 @@ const index = join(dist, 'index.html');
 const dataSrc = readFileSync('src/data.ts', 'utf8');
 const slugs = [...dataSrc.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
 
-const routes = ['start', 'c', 'directory', 'dashboard'];
+const routes = ['start', 'c', 'directory', 'dashboard', 'account', 'v'];
 for (const slug of slugs) routes.push(`b/${slug}`, `b/${slug}/card`);
 
 for (const route of routes) {
@@ -33,4 +33,5 @@ if (process.env.VITE_DEPLOY_ENV === 'staging') {
 } else {
   // GitHub Pages cannot use _headers, so keep the live site free of it.
   rmSync(join(dist, '_headers'), { force: true });
+  rmSync(join(dist, '_redirects'), { force: true });
 }
