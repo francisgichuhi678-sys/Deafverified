@@ -10,10 +10,13 @@ import {
   adminListCounters,
   adminSetStatus,
   adminStatusLog,
+  badgeState,
+  formatDate,
   friendlyError,
   getSession,
   isAdmin,
   liveCounterUrl,
+  notifyOwner,
   type AdminCounter,
   type CounterRow,
   type StatusLogEntry,
@@ -25,13 +28,15 @@ function formatDay(iso: string): string {
   return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function AdminRow({ item, onSaved }: { item: AdminCounter; onSaved: () => void }) {
+function AdminRow({ item, onSaved }: { item: AdminCounter; onSaved: (message: string) => void }) {
   const [status, setStatus] = useState(item.status);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [log, setLog] = useState<StatusLogEntry[] | null>(null);
-  const changed = status !== item.status;
+  const renewing = status === 'verified' && item.status === 'verified';
+  const changed = status !== item.status || (renewing && note.trim().length >= 5);
+  const badge = badgeState(item);
 
   const save = async () => {
     if (!changed) return;
@@ -45,7 +50,15 @@ function AdminRow({ item, onSaved }: { item: AdminCounter; onSaved: () => void }
       await adminSetStatus(item.id, status, note.trim());
       setNote('');
       setLog(null);
-      onSaved();
+      const label = renewing ? 'Badge renewed' : `Status set to ${STATUS_TEXT[status].label}`;
+      const mail = await notifyOwner(item.id);
+      onSaved(
+        mail.sent
+          ? `${label} for ${item.name}. ${mail.to} was emailed.`
+          : mail.reason === 'not_configured'
+            ? `${label} for ${item.name}. The owner was not emailed: status emails are not switched on yet.`
+            : `${label} for ${item.name}. The email to the owner failed, so let them know yourself.`
+      );
     } catch (e) {
       setError(friendlyError(e));
     } finally {
@@ -79,6 +92,14 @@ function AdminRow({ item, onSaved }: { item: AdminCounter; onSaved: () => void }
           <p className="text-sm text-navy-soft">
             Joined {formatDay(item.created_at)} · {item.views_30d} {Number(item.views_30d) === 1 ? 'view' : 'views'} in 30 days
           </p>
+          {badge.kind === 'valid' && (
+            <p className={`mt-1 text-sm font-semibold ${badge.soon ? 'text-amber-ink' : 'text-teal-dark'}`}>
+              Badge valid until {formatDate(badge.until)}{badge.soon ? ': re-audit soon' : ''}
+            </p>
+          )}
+          {badge.kind === 'due' && (
+            <p className="mt-1 text-sm font-semibold text-error">Badge expired {formatDate(badge.since)}: re-audit due</p>
+          )}
           {item.last_note && <p className="mt-1 text-sm text-navy-soft">Last note: “{item.last_note}”</p>}
         </div>
         <a href={liveCounterUrl(item.slug)} className="btn btn-secondary text-sm">
@@ -103,7 +124,7 @@ function AdminRow({ item, onSaved }: { item: AdminCounter; onSaved: () => void }
         </div>
         <div>
           <label htmlFor={`note-${item.id}`} className="block text-sm font-semibold">
-            Note for the log {status === 'verified' && changed && <span className="text-error">*</span>}
+            Note for the log {status === 'verified' && <span className="text-error">*</span>}
           </label>
           <input
             id={`note-${item.id}`}
@@ -115,7 +136,7 @@ function AdminRow({ item, onSaved }: { item: AdminCounter; onSaved: () => void }
           />
         </div>
         <button type="button" onClick={save} disabled={!changed || saving} className="btn btn-primary disabled:opacity-50">
-          {saving ? 'Saving…' : 'Save status'}
+          {saving ? 'Saving…' : renewing ? 'Renew badge' : 'Save status'}
         </button>
       </div>
       {error && (
@@ -156,7 +177,8 @@ export function AdminPage() {
   const [items, setItems] = useState<AdminCounter[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [filter, setFilter] = useState<'all' | CounterRow['status']>('all');
+  const [filter, setFilter] = useState<'all' | 'due' | CounterRow['status']>('all');
+  const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -186,15 +208,19 @@ export function AdminPage() {
     const q = query.trim().toLowerCase();
     return (items ?? []).filter(
       (i) =>
-        (filter === 'all' || i.status === filter) &&
+        (filter === 'all' || i.status === filter || (filter === 'due' && badgeState(i).kind === 'due')) &&
         (!q || [i.name, i.area, i.owner_email].some((v) => v?.toLowerCase().includes(q)))
     );
   }, [items, query, filter]);
 
   const counts = useMemo(() => {
     const c = { pilot: 0, 'in-progress': 0, verified: 0 } as Record<CounterRow['status'], number>;
-    (items ?? []).forEach((i) => (c[i.status] += 1));
-    return c;
+    let due = 0;
+    (items ?? []).forEach((i) => {
+      c[i.status] += 1;
+      if (badgeState(i).kind === 'due') due += 1;
+    });
+    return { ...c, due };
   }, [items]);
 
   if (gate !== 'ok') {
@@ -235,13 +261,17 @@ export function AdminPage() {
           Every business counter, and who owns it. Only you can change a status, and every change is logged with your note.
         </p>
 
-        <dl className="mt-6 grid grid-cols-3 gap-3 sm:max-w-xl">
+        <dl className="mt-6 grid grid-cols-2 gap-3 sm:max-w-2xl sm:grid-cols-4">
           {STATUSES.map((s) => (
             <div key={s} className="card p-4">
               <dt className="text-xs font-semibold text-navy-soft">{STATUS_TEXT[s].label}</dt>
               <dd className="font-display text-3xl font-extrabold">{counts[s]}</dd>
             </div>
           ))}
+          <div className={`card p-4 ${counts.due > 0 ? 'border-error' : ''}`}>
+            <dt className="text-xs font-semibold text-navy-soft">Re-audit due</dt>
+            <dd className={`font-display text-3xl font-extrabold ${counts.due > 0 ? 'text-error' : ''}`}>{counts.due}</dd>
+          </div>
         </dl>
 
         <div className="mt-6 flex flex-wrap gap-3">
@@ -262,9 +292,13 @@ export function AdminPage() {
             {STATUSES.map((s) => (
               <option key={s} value={s}>{STATUS_TEXT[s].label}</option>
             ))}
+            <option value="due">Re-audit due</option>
           </select>
         </div>
 
+        <p role="status" className={notice ? 'mt-4 rounded-xl bg-teal-tint p-4 font-semibold text-teal-dark' : 'sr-only'}>
+          {notice ?? ''}
+        </p>
         {error && <p role="alert" className="mt-4 font-semibold text-error">{error}</p>}
 
         {items === null ? (
@@ -274,7 +308,14 @@ export function AdminPage() {
         ) : (
           <ul className="mt-6 space-y-4">
             {shown.map((item) => (
-              <AdminRow key={`${item.id}-${item.status}`} item={item} onSaved={load} />
+              <AdminRow
+                key={`${item.id}-${item.status}-${item.verified_at ?? ''}`}
+                item={item}
+                onSaved={(message) => {
+                  setNotice(message);
+                  void load();
+                }}
+              />
             ))}
           </ul>
         )}
