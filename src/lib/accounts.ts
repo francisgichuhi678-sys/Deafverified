@@ -42,9 +42,33 @@ export interface CounterRow {
   phrases: string[];
   status: VerificationStatus;
   updated_at: string;
+  /** When the badge was given; null unless status is 'verified'. */
+  verified_at?: string | null;
 }
 
-const PUBLIC_COLUMNS = 'id, slug, name, area, category, tiles, phrases, status, updated_at';
+const PUBLIC_COLUMNS = 'id, slug, name, area, category, tiles, phrases, status, updated_at, verified_at';
+
+/** The badge lasts this long; after that the counter needs a new audit. */
+export const BADGE_MONTHS = 12;
+
+export type BadgeState =
+  | { kind: 'none' }
+  | { kind: 'valid'; until: Date; soon: boolean }
+  | { kind: 'due'; since: Date };
+
+/** Whether a verified counter's badge is still in date. "soon" = expires within 30 days. */
+export function badgeState(row: Pick<CounterRow, 'status' | 'verified_at'>, now: Date = new Date()): BadgeState {
+  if (row.status !== 'verified' || !row.verified_at) return { kind: 'none' };
+  const until = new Date(row.verified_at);
+  if (Number.isNaN(until.getTime())) return { kind: 'none' };
+  until.setMonth(until.getMonth() + BADGE_MONTHS);
+  if (until <= now) return { kind: 'due', since: until };
+  return { kind: 'valid', until, soon: until.getTime() - now.getTime() < 30 * 24 * 3600 * 1000 };
+}
+
+export function formatDate(d: Date | string): string {
+  return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 export function rowToCounter(row: Pick<CounterRow, 'name' | 'area' | 'category' | 'tiles' | 'phrases'>): SharedCounter {
   const valid = new Set(phrases.map((p) => p.id));
@@ -220,6 +244,7 @@ export interface AdminCounter {
   created_at: string;
   views_30d: number;
   last_note: string | null;
+  verified_at: string | null;
 }
 
 export async function isAdmin(): Promise<boolean> {
@@ -239,6 +264,21 @@ export async function adminSetStatus(counterId: string, status: CounterRow['stat
   const supabase = await getSupabase();
   const { error } = await supabase.rpc('admin_set_status', { p_counter: counterId, p_status: status, p_note: note });
   if (error) throw error;
+}
+
+export type NotifyResult = { sent: true; to: string } | { sent: false; reason: 'not_configured' | 'failed' };
+
+/** Emails the counter's owner about its current status (team only; the server checks). */
+export async function notifyOwner(counterId: string): Promise<NotifyResult> {
+  const supabase = await getSupabase();
+  try {
+    const { data, error } = await supabase.functions.invoke('notify-status', { body: { counter_id: counterId } });
+    if (!error && data?.sent) return { sent: true, to: String(data.to) };
+    const status = (error as { context?: Response } | null)?.context?.status;
+    return { sent: false, reason: status === 503 || status === 404 ? 'not_configured' : 'failed' };
+  } catch {
+    return { sent: false, reason: 'not_configured' };
+  }
 }
 
 export interface StatusLogEntry {
