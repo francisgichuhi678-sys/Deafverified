@@ -64,6 +64,30 @@ insert into public.admins (user_id)
 
 Tested before release: 31 database checks and 19 browser checks.
 
+## 5b. Badge dates and yearly re-audit
+
+Run `migrations/20261223180000_reaudit_and_status_email.sql` in the SQL editor **before**
+uploading the site code that reads `verified_at`. It is safe to run twice.
+
+- Setting a counter to Deaf-Verified records today's date. The badge lasts 12 months.
+- After 12 months the public board shows "Badge expired: Deaf-led re-audit due", the owner's
+  card warns them, and the admin dashboard counts it under "Re-audit due".
+- To renew, the admin sets Deaf-Verified again with a note. This is logged.
+- Businesses can read the date but can never set it.
+
+## 5c. Status emails to business owners (optional)
+
+`functions/notify-status` emails the owner when the team changes their status. The team's
+note is never included. Until it is deployed, the admin page says the owner was not emailed.
+
+1. Resend > API Keys > Create: permission **Sending access**, domain **deafverified.tech** only.
+2. Supabase > Edge Functions > Secrets: add `RESEND_API_KEY` (paste the key yourself) and
+   `DV_SITE_URL` = `https://deafverified-staging.pages.dev`.
+3. Supabase > Edge Functions > Deploy a new function > name `notify-status`, paste `index.ts`.
+   Keep "Verify JWT" on. The function also checks in the database that the caller is an admin.
+
+Never put the Resend key, or the service role key, in the website or a `VITE_` variable.
+
 ## 6. Check it
 
 On the staging site: **Business account → email → code → New counter → Save**. Open the counter's `/v/` link on another phone without signing in.
