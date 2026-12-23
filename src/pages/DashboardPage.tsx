@@ -4,7 +4,8 @@ import { AppShell } from '@/components/AppShell';
 import { CATEGORIES, categoryTiles, phrases, type BusinessCategory } from '@/data';
 import { pictogramFor } from '@/lib/pictograms';
 import { counterUrl, getMyCounters, saveMyCounter, type SharedCounter } from '@/lib/share';
-import { BarChart3, Check, Copy, Download, ExternalLink, Mail, Plus, Printer, ScanLine, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, BarChart3, Check, Copy, Download, ExternalLink, Mail, Plus, Printer, Save, ScanLine, Trash2, Users } from 'lucide-react';
+import { friendlyError, liveCounterUrl, makeSlug, randomSuffix } from '@/lib/accounts';
 
 const PILOT_EMAIL = 'deafverified0@gmail.com';
 const SITE = 'deafverified.tech';
@@ -106,12 +107,30 @@ function fileSlug(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'counter';
 }
 
-export function DashboardPage() {
-  const [name, setName] = useState('');
-  const [area, setArea] = useState('');
-  const [category, setCategory] = useState<BusinessCategory>('health');
-  const [tiles, setTiles] = useState<string[]>(categoryTiles.health);
-  const [enabled, setEnabled] = useState<string[]>(phrases.map((p) => p.id));
+/** Business account mode: the counter is saved to the account and its QR code is a permanent /v/ link. */
+export interface AccountMode {
+  /** The saved counter's permanent address; absent until the first save. */
+  slug?: string;
+  initial?: SharedCounter;
+  /** True until the counter has been saved for the first time. */
+  isNew: boolean;
+  /** Saves the counter; a new counter is created at `slug`. */
+  onSave: (counter: SharedCounter, slug: string) => Promise<void>;
+  onBack: () => void;
+}
+
+export function DashboardPage({ account }: { account?: AccountMode } = {}) {
+  const initial = account?.initial;
+  const [name, setName] = useState(initial?.n ?? '');
+  const [area, setArea] = useState(initial?.a ?? '');
+  const [category, setCategory] = useState<BusinessCategory>(initial?.c ?? 'health');
+  const [tiles, setTiles] = useState<string[]>(initial?.t ?? categoryTiles.health);
+  const [enabled, setEnabled] = useState<string[]>(initial?.p ?? phrases.map((p) => p.id));
+  const [savedJson, setSavedJson] = useState<string | null>(account && !account.isNew && initial ? JSON.stringify(initial) : null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [justSaved, setJustSaved] = useState(false);
+  const [suffix] = useState(randomSuffix);
   const [qr, setQr] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -130,7 +149,10 @@ export function DashboardPage() {
     [name, area, category, tiles, enabled]
   );
   const ready = name.trim().length > 0 && enabled.length > 0;
-  const url = counterUrl(counter);
+  // A new account counter's address comes from its name; once saved it never changes.
+  const slug = account ? account.slug ?? makeSlug(name.trim() || 'counter', suffix) : '';
+  const url = account ? liveCounterUrl(slug) : counterUrl(counter);
+  const dirty = account ? savedJson !== JSON.stringify(counter) : false;
   const qrUrl = useDebounced(url, 250);
 
   useEffect(() => {
@@ -157,13 +179,38 @@ export function DashboardPage() {
     return false;
   };
 
+  /** In account mode, the QR link only works once the counter is saved. */
+  const ensureSaved = async (): Promise<boolean> => {
+    if (!account || !dirty) return true;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await account.onSave(counter, slug);
+      setSavedJson(JSON.stringify(counter));
+      setJustSaved(true);
+      window.setTimeout(() => setJustSaved(false), 2500);
+      return true;
+    } catch (error) {
+      setSaveError(friendlyError(error));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const save = async () => {
+    if (!requireName()) return;
+    await ensureSaved();
+  };
+
   const remember = () => {
+    if (account) return;
     saveMyCounter(counter);
     setMine(getMyCounters());
   };
 
   const downloadPng = async () => {
-    if (!requireName() || !qr) return;
+    if (!requireName() || !qr || !(await ensureSaved())) return;
     setBusy(true);
     try {
       const png = await renderStandeePng(counter, qr);
@@ -177,14 +224,14 @@ export function DashboardPage() {
     }
   };
 
-  const print = () => {
-    if (!requireName()) return;
+  const print = async () => {
+    if (!requireName() || !(await ensureSaved())) return;
     remember();
     window.print();
   };
 
   const copy = async () => {
-    if (!requireName()) return;
+    if (!requireName() || !(await ensureSaved())) return;
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
@@ -202,11 +249,19 @@ export function DashboardPage() {
   return (
     <AppShell title="Create a counter | Deaf-Verified">
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <p className="inline-flex rounded-full bg-amber-tint px-3 py-1 text-sm font-semibold text-amber-ink">Free during the Nairobi pilot</p>
-        <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">Create your counter</h1>
+        {account ? (
+          <button type="button" onClick={account.onBack} className="no-print btn btn-ghost -ml-3 text-navy-soft">
+            <ArrowLeft aria-hidden="true" className="h-5 w-5" />
+            My counters
+          </button>
+        ) : (
+          <p className="inline-flex rounded-full bg-amber-tint px-3 py-1 text-sm font-semibold text-amber-ink">Free during the Nairobi pilot</p>
+        )}
+        <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">{account && !account.isNew ? 'Edit your counter' : 'Create your counter'}</h1>
         <p className="mt-3 max-w-2xl text-lg text-navy-soft">
-          Set it up on the left and watch your A5 counter standee update on the right. Print it, stand it on the counter,
-          and any customer can scan it with a phone camera. No app, no sign-in.
+          {account
+            ? 'Changes are saved to your account. Your QR code stays the same, so a printed standee keeps working after you edit phrases.'
+            : 'Set it up on the left and watch your A5 counter standee update on the right. Print it, stand it on the counter, and any customer can scan it with a phone camera. No app, no sign-in.'}
         </p>
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
@@ -359,6 +414,18 @@ export function DashboardPage() {
               <p className="w-full bg-navy py-[3.5%] text-sm font-semibold text-white">{SITE}</p>
             </div>
 
+            {account && (
+              <div className="no-print mx-auto mt-4 max-w-[420px]">
+                <button type="button" onClick={save} disabled={saving || !dirty} className="btn btn-lg btn-primary w-full disabled:opacity-60">
+                  {justSaved && !dirty ? <Check aria-hidden="true" className="h-5 w-5" /> : <Save aria-hidden="true" className="h-5 w-5" />}
+                  {saving ? 'Saving…' : !dirty && savedJson !== null ? 'Saved' : 'Save counter'}
+                </button>
+                <p role="status" className="mt-2 text-center text-sm font-semibold">
+                  {saveError ? <span className="text-error">{saveError}</span> : dirty && savedJson !== null ? <span className="text-navy-soft">Unsaved changes</span> : null}
+                </p>
+              </div>
+            )}
+
             <div className="no-print mx-auto mt-4 grid max-w-[420px] gap-2 sm:grid-cols-2">
               <button type="button" onClick={print} className="btn btn-navy">
                 <Printer aria-hidden="true" className="h-5 w-5" />
@@ -375,8 +442,16 @@ export function DashboardPage() {
               <a
                 href={ready ? url : undefined}
                 onClick={(e) => {
-                  if (!requireName()) e.preventDefault();
-                  else remember();
+                  if (!requireName()) {
+                    e.preventDefault();
+                    return;
+                  }
+                  if (account && dirty) {
+                    e.preventDefault();
+                    void ensureSaved().then((ok) => ok && window.location.assign(url));
+                    return;
+                  }
+                  remember();
                 }}
                 className="btn btn-secondary"
               >
@@ -393,6 +468,7 @@ export function DashboardPage() {
         </div>
 
         {/* Insights: example data until business accounts exist */}
+        {!account && (
         <section aria-labelledby="insights-heading" className="no-print mt-14">
           <div className="flex flex-wrap items-baseline justify-between gap-3">
             <h2 id="insights-heading" className="text-2xl font-bold">Counter insights</h2>
@@ -420,8 +496,9 @@ export function DashboardPage() {
           </div>
           <p id="insights-note" className="mt-2 text-sm text-navy-soft">These numbers are illustrations of what the dashboard will show, not real data.</p>
         </section>
+        )}
 
-        {mine.length > 0 && (
+        {!account && mine.length > 0 && (
           <section aria-labelledby="mine-heading" className="no-print mt-14">
             <h2 id="mine-heading" className="text-2xl font-bold">Counters made on this device</h2>
             <ul className="mt-4 space-y-3">

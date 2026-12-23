@@ -3,14 +3,14 @@ import { Link, usePath } from '@/router';
 import { AppShell } from '@/components/AppShell';
 import { ShowToStaff, type StaffCard } from '@/components/FullScreen';
 import { QuickTypeBar } from '@/components/CounterConversation';
-import { getBusinessBySlug, getCounterConfig } from '@/lib/storage';
+import { getBusinessBySlug, getCounterConfig, type CounterConfig } from '@/lib/storage';
 import { setDisplayPrefs, getDisplayPrefs, useDisplayPrefs } from '@/lib/displayPrefs';
 import { pictogramFor } from '@/lib/pictograms';
 import { clipSrc } from '@/lib/clips';
 import { noBreakHyphen } from '@/lib/noBreak';
 import { iconsByName } from '@/lib/icons';
 import { decodeCounter, sharedToBusiness } from '@/lib/share';
-import { categoryTiles, iconForService, phrases, type Phrase } from '@/data';
+import { categoryTiles, iconForService, phrases, type Business, type Phrase } from '@/data';
 import { AlertCircle, Gauge, Maximize2, MonitorPlay, RotateCcw, Video, X } from 'lucide-react';
 
 const REPORT_EMAIL = 'deafverified0@gmail.com';
@@ -140,11 +140,18 @@ function PhraseSheet({ phrase, liteMode, onShow, onClose }: PhraseSheetProps) {
   );
 }
 
-export function BusinessPage() {
+interface BusinessPageProps {
+  /** A counter already loaded elsewhere (a business account's /v/ link). */
+  resolved?: { business: Business; config: CounterConfig };
+  /** Label shown above the name for a resolved counter. */
+  badge?: string;
+}
+
+export function BusinessPage({ resolved, badge }: BusinessPageProps = {}) {
   const path = usePath().split('#')[0];
   const slug = path.replace(/^\/b\//, '').replace(/\/card$/, '');
-  const sharedCounter = path === '/c' ? decodeCounter(window.location.search) : null;
-  const shared = sharedCounter ? sharedToBusiness(sharedCounter) : null;
+  const sharedCounter = !resolved && path === '/c' ? decodeCounter(window.location.search) : null;
+  const shared = resolved ?? (sharedCounter ? sharedToBusiness(sharedCounter) : null);
   const business = shared ? shared.business : getBusinessBySlug(slug);
   const [prefs] = useDisplayPrefs();
 
@@ -196,7 +203,7 @@ export function BusinessPage() {
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="inline-flex rounded-full bg-amber-tint px-3 py-1 text-xs font-semibold text-amber-ink">
-              {shared ? 'Not yet audited by Deaf reviewers' : 'Example counter'}
+              {badge ?? (shared ? 'Not yet audited by Deaf reviewers' : 'Example counter')}
             </p>
             <h1 id="business-heading" className="mt-3 text-3xl font-extrabold sm:text-4xl">
               {business.name}
