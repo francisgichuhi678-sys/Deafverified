@@ -5,7 +5,8 @@
 //
 // Secrets (set in Supabase > Edge Functions > Secrets, never in the website code):
 //   RESEND_API_KEY   a Resend key with "Sending access" for deafverified.tech only
-// Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY itself.
+// It needs no project secret key: it acts with the admin's own sign-in and reads the
+// counter through public.admin_notify_target, which refuses anyone who is not an admin.
 //
 // The team's internal audit note is NOT included in the email.
 
@@ -68,10 +69,12 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response(JSON.stringify({ error: 'method' }), { status: 405, headers });
 
   const auth = req.headers.get('Authorization') ?? '';
-  const url = Deno.env.get('SUPABASE_URL')!;
-  const asCaller = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
-  const { data: admin } = await asCaller.rpc('is_admin');
-  if (admin !== true) return new Response(JSON.stringify({ error: 'not_allowed' }), { status: 403, headers });
+  const apikey = req.headers.get('apikey') ?? '';
+  if (!auth || !apikey) return new Response(JSON.stringify({ error: 'not_allowed' }), { status: 403, headers });
+  const asCaller = createClient(Deno.env.get('SUPABASE_URL')!, apikey, {
+    global: { headers: { Authorization: auth } },
+    auth: { persistSession: false },
+  });
 
   let counterId = '';
   try {
@@ -81,11 +84,15 @@ Deno.serve(async (req) => {
   }
   if (!/^[0-9a-f-]{36}$/.test(counterId)) return new Response(JSON.stringify({ error: 'bad_counter' }), { status: 400, headers });
 
-  const service = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  const { data: counter } = await service.from('counters').select('name, slug, status, owner_id').eq('id', counterId).maybeSingle();
+  const { data: rows, error: readError } = await asCaller.rpc('admin_notify_target', { p_counter: counterId });
+  if (readError) {
+    const notAdmin = /not_allowed|permission denied/i.test(readError.message);
+    if (!notAdmin) console.error('notify target read failed', readError.code, readError.message);
+    return new Response(JSON.stringify({ error: notAdmin ? 'not_allowed' : 'read_failed' }), { status: notAdmin ? 403 : 500, headers });
+  }
+  const counter = Array.isArray(rows) ? rows[0] : null;
   if (!counter) return new Response(JSON.stringify({ error: 'not_found' }), { status: 404, headers });
-  const { data: owner } = await service.auth.admin.getUserById(counter.owner_id);
-  const to = owner?.user?.email;
+  const to = counter.owner_email as string | null;
   const m = MESSAGES[counter.status];
   if (!to || !m) return new Response(JSON.stringify({ error: 'no_recipient' }), { status: 422, headers });
 
