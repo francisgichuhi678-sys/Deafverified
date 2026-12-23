@@ -9,7 +9,7 @@ const index = join(dist, 'index.html');
 const dataSrc = readFileSync('src/data.ts', 'utf8');
 const slugs = [...dataSrc.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
 
-const routes = ['start', 'c', 'directory', 'dashboard', 'account', 'v'];
+const routes = ['start', 'c', 'directory', 'dashboard', 'account', 'v', 'admin'];
 for (const slug of slugs) routes.push(`b/${slug}`, `b/${slug}/card`);
 
 for (const route of routes) {
