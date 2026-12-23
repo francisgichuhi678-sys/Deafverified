@@ -27,15 +27,10 @@ The website accepts both ways of signing in: tapping the link in the email, or t
 
 1. **Authentication → Sign In / Providers**: Allow new users to sign up **on**, Confirm email **on**, anonymous sign-ins **off**. In **Email**: magic links and email OTP **on**, Email OTP expiration **3600**, Email OTP length **6**.
 2. **Authentication → URL Configuration**: Site URL `https://deafverified-staging.pages.dev`; Redirect URLs: `https://deafverified-staging.pages.dev/account`.
-3. Email templates can only be edited after a custom email sender (SMTP) is connected. Until then Supabase's default email sends a sign-in link only, which works. After SMTP is connected, set the **Magic link or OTP** and **Confirm sign up** templates to show both:
+3. **Email sender (done on dv-staging, 23 Dec 2026):** Resend, domain `deafverified.tech` (Ireland), sender **Deaf-Verified <hello@deafverified.tech>**. Connected with Resend's Supabase integration (Resend → Settings → Integrations → Supabase). DNS records added in Namecheap: `resend._domainkey` (TXT), `rsend` and `send` (CNAME), `_dmarc` (TXT `v=DMARC1; p=none;`). Free plan: 3,000 emails a month, 100 a day.
+4. **Email templates:** paste `email-templates/confirm-sign-up.html` into **Authentication → Emails → Confirm sign up** and `email-templates/magic-link.html` into **Magic link or OTP**. Subject for both: `Your Deaf-Verified sign-in code: {{ .Token }}`. The logo loads from `https://deafverified.tech/deaf-verified-logo.png`.
 
-   ```html
-   <h2>Your Deaf-Verified sign-in</h2>
-   <p><a href="{{ .ConfirmationURL }}">Tap here to sign in</a>, or enter this code: <strong>{{ .Token }}</strong></p>
-   <p>It works for 1 hour. If you did not ask for it, ignore this email.</p>
-   ```
-
-Supabase's built-in email sender is for testing only: it sends a few emails per hour and only to the project team's own addresses. Before real pilot businesses sign up, connect a proper email sender (custom SMTP) under **Authentication → Emails → SMTP Settings**.
+Without a custom sender, Supabase's built-in email is for testing only: a few emails an hour, and its templates cannot be edited.
 
 ## 4. Connect the staging site
 
@@ -52,6 +47,23 @@ Then retry the latest deployment so the site is rebuilt with them.
 
 **Never** put the `service_role` / secret key, the database password, or M-Pesa secrets in Cloudflare build variables, in `.env` files that are committed, or in chat. Anything starting with `VITE_` is readable by every visitor.
 
-## 5. Check it
+## 5. Insights and the admin dashboard
+
+Run `migrations/20261223120000_insights_admin.sql` once in the SQL editor, after the first migration. It adds:
+
+- `counter_events`: anonymous tap counts (view, phrase, tile, typed). Only the counter, the kind of tap, the phrase id and the time. No names, IP addresses, devices or typed text. Nobody can read the table directly.
+- `counter_insights()`: 30-day totals and a daily chart for the owner of a counter (or an admin).
+- `admins`, `status_log`, `admin_list_counters()`, `admin_set_status()`, `admin_status_log()`: the `/admin` page. Only users in `admins` can use them; every status change is logged with a note.
+
+Make yourself admin, once, after signing in to the site with that email at least once:
+
+```sql
+insert into public.admins (user_id)
+  select id from auth.users where email = 'deafverified0@gmail.com';
+```
+
+Tested before release: 31 database checks and 19 browser checks.
+
+## 6. Check it
 
 On the staging site: **Business account → email → code → New counter → Save**. Open the counter's `/v/` link on another phone without signing in.
