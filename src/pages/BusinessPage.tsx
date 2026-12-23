@@ -145,9 +145,11 @@ interface BusinessPageProps {
   resolved?: { business: Business; config: CounterConfig };
   /** Label shown above the name for a resolved counter. */
   badge?: string;
+  /** Called on each tap, for anonymous usage counts. Never receives typed text. */
+  onEvent?: (kind: 'phrase' | 'tile' | 'typed', phraseId?: string) => void;
 }
 
-export function BusinessPage({ resolved, badge }: BusinessPageProps = {}) {
+export function BusinessPage({ resolved, badge, onEvent }: BusinessPageProps = {}) {
   const path = usePath().split('#')[0];
   const slug = path.replace(/^\/b\//, '').replace(/\/card$/, '');
   const sharedCounter = !resolved && path === '/c' ? decodeCounter(window.location.search) : null;
@@ -230,7 +232,10 @@ export function BusinessPage({ resolved, badge }: BusinessPageProps = {}) {
               <li key={p.id}>
                 <button
                   type="button"
-                  onClick={() => setOpenPhrase(p)}
+                  onClick={() => {
+                    setOpenPhrase(p);
+                    onEvent?.('phrase', p.id);
+                  }}
                   className="card flex h-full min-h-[9rem] w-full flex-col items-start justify-between gap-3 p-4 text-left transition duration-150 hover:border-teal active:scale-[0.98]"
                 >
                   <span className="flex w-full items-start justify-between gap-2">
@@ -262,7 +267,10 @@ export function BusinessPage({ resolved, badge }: BusinessPageProps = {}) {
                   <li key={tile}>
                     <button
                       type="button"
-                      onClick={() => setStaffCard({ english: tile })}
+                      onClick={() => {
+                        setStaffCard({ english: tile });
+                        onEvent?.('tile');
+                      }}
                       className="flex h-full min-h-[4.75rem] w-full items-center gap-3 rounded-2xl bg-navy px-4 py-3 text-left font-semibold text-white transition duration-150 hover:bg-navy/90 active:scale-[0.98]"
                     >
                       {Icon && <Icon aria-hidden="true" className="h-6 w-6 shrink-0 text-amber" />}
@@ -277,7 +285,12 @@ export function BusinessPage({ resolved, badge }: BusinessPageProps = {}) {
         )}
       </section>
 
-      <QuickTypeBar onShow={(text) => setStaffCard({ english: text })} />
+      <QuickTypeBar
+        onShow={(text) => {
+          setStaffCard({ english: text });
+          onEvent?.('typed');
+        }}
+      />
 
       {openPhrase && (
         <PhraseSheet

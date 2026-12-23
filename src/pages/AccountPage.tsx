@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { AlertCircle, ExternalLink, LogOut, Mail, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, LogOut, Mail, Plus, ShieldCheck } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { DashboardPage } from '@/pages/DashboardPage';
+import { CounterCard } from '@/components/CounterCard';
 import { Link } from '@/router';
-import { CATEGORIES } from '@/data';
 import {
   ACCOUNTS_ENABLED,
   createCounter,
@@ -12,8 +12,8 @@ import {
   friendlyError,
   getSession,
   getSupabase,
+  isAdmin,
   listMyCounters,
-  liveCounterUrl,
   rowToCounter,
   sendSignInCode,
   signOut,
@@ -25,11 +25,6 @@ import {
 const MAX_COUNTERS = 5;
 const RESEND_SECONDS = 60;
 
-const STATUS_LABEL: Record<CounterRow['status'], string> = {
-  pilot: 'Pilot',
-  'in-progress': 'Audit in progress',
-  verified: 'Deaf-Verified',
-};
 
 function SignIn({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -169,7 +164,7 @@ function MyCounters({ session, onSignedOut }: { session: Session; onSignedOut: (
   const [rows, setRows] = useState<CounterRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [admin, setAdmin] = useState(false);
 
   const load = useCallback(async () => {
     setError(null);
@@ -183,6 +178,7 @@ function MyCounters({ session, onSignedOut }: { session: Session; onSignedOut: (
 
   useEffect(() => {
     void load();
+    void isAdmin().then(setAdmin);
   }, [load]);
 
   if (editing) {
@@ -208,11 +204,6 @@ function MyCounters({ session, onSignedOut }: { session: Session; onSignedOut: (
   }
 
   const remove = async (row: CounterRow) => {
-    if (confirmDelete !== row.id) {
-      setConfirmDelete(row.id);
-      return;
-    }
-    setConfirmDelete(null);
     try {
       await deleteCounter(row.id);
       await load();
@@ -233,6 +224,13 @@ function MyCounters({ session, onSignedOut }: { session: Session; onSignedOut: (
               Signed in as <span className="font-semibold text-navy">{session.user.email}</span>
             </p>
           </div>
+          <div className="flex flex-wrap gap-2">
+          {admin && (
+            <Link to="/admin" className="btn btn-navy">
+              <ShieldCheck aria-hidden="true" className="h-5 w-5" />
+              Admin dashboard
+            </Link>
+          )}
           <button
             type="button"
             onClick={async () => {
@@ -244,6 +242,7 @@ function MyCounters({ session, onSignedOut }: { session: Session; onSignedOut: (
             <LogOut aria-hidden="true" className="h-5 w-5" />
             Sign out
           </button>
+          </div>
         </div>
 
         {error && (
@@ -263,39 +262,14 @@ function MyCounters({ session, onSignedOut }: { session: Session; onSignedOut: (
             <p className="mt-2 text-navy-soft">Create your first counter. Its QR code stays the same even when you change phrases later.</p>
           </div>
         ) : (
-          <ul className="mt-8 space-y-3">
+          <ul className="mt-8 space-y-4">
             {rows.map((row) => (
-              <li key={row.id} className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-lg font-bold">{row.name}</p>
-                  <p className="text-sm text-navy-soft">
-                    {[CATEGORIES.find((c) => c.id === row.category)?.label, row.area].filter(Boolean).join(', ')}
-                  </p>
-                  <p className="mt-2 inline-flex rounded-full bg-amber-tint px-3 py-0.5 text-xs font-semibold text-amber-ink">
-                    {STATUS_LABEL[row.status]}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => setEditing({ key: row.id, row })} className="btn btn-primary">
-                    <Pencil aria-hidden="true" className="h-5 w-5" />
-                    Edit
-                  </button>
-                  <a href={liveCounterUrl(row.slug)} className="btn btn-secondary">
-                    <ExternalLink aria-hidden="true" className="h-5 w-5" />
-                    Open
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => void remove(row)}
-                    onBlur={() => setConfirmDelete((id) => (id === row.id ? null : id))}
-                    className={`btn ${confirmDelete === row.id ? 'bg-error text-white' : 'btn-secondary'}`}
-                    aria-label={confirmDelete === row.id ? `Confirm: delete ${row.name} for good` : `Delete ${row.name}`}
-                  >
-                    <Trash2 aria-hidden="true" className="h-5 w-5" />
-                    {confirmDelete === row.id ? 'Tap again to delete' : 'Delete'}
-                  </button>
-                </div>
-              </li>
+              <CounterCard
+                key={row.id}
+                row={row}
+                onEdit={() => setEditing({ key: row.id, row })}
+                onDelete={() => remove(row)}
+              />
             ))}
           </ul>
         )}

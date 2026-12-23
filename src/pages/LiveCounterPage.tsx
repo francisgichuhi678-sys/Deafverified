@@ -5,7 +5,7 @@ import { BusinessPage } from '@/pages/BusinessPage';
 import { Link, usePath } from '@/router';
 import { categoryTiles, type Business } from '@/data';
 import type { CounterConfig } from '@/lib/storage';
-import { ACCOUNTS_ENABLED, getCounterBySlug, type CounterRow } from '@/lib/accounts';
+import { ACCOUNTS_ENABLED, getCounterBySlug, logCounterEvent, type CounterRow } from '@/lib/accounts';
 
 const BADGES: Record<CounterRow['status'], string> = {
   pilot: 'Pilot counter: not yet audited by Deaf reviewers',
@@ -41,7 +41,17 @@ export function LiveCounterPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (state.kind === 'ready') document.title = `${state.row.name} - KSL phrase board | Deaf-Verified`;
+    if (state.kind !== 'ready') return;
+    document.title = `${state.row.name} - KSL phrase board | Deaf-Verified`;
+    // One view per counter per browser tab session, so refreshing does not inflate counts.
+    const key = `dv:viewed:${state.row.slug}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, '1');
+    } catch {
+      // Storage blocked: still count the view.
+    }
+    logCounterEvent(state.row.slug, 'view');
   }, [state]);
 
   if (state.kind === 'ready') {
@@ -60,7 +70,13 @@ export function LiveCounterPage() {
       enabledPhrases: row.phrases,
       tiles: row.tiles.length > 0 ? row.tiles : categoryTiles[row.category] ?? [],
     };
-    return <BusinessPage resolved={{ business, config }} badge={BADGES[row.status]} />;
+    return (
+      <BusinessPage
+        resolved={{ business, config }}
+        badge={BADGES[row.status]}
+        onEvent={(kind, phraseId) => logCounterEvent(row.slug, kind, phraseId)}
+      />
+    );
   }
 
   return (
