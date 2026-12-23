@@ -5,13 +5,21 @@ import { BusinessPage } from '@/pages/BusinessPage';
 import { Link, usePath } from '@/router';
 import { categoryTiles, type Business } from '@/data';
 import type { CounterConfig } from '@/lib/storage';
-import { ACCOUNTS_ENABLED, getCounterBySlug, logCounterEvent, type CounterRow } from '@/lib/accounts';
+import { ACCOUNTS_ENABLED, badgeState, formatDate, getCounterBySlug, logCounterEvent, type CounterRow } from '@/lib/accounts';
 
 const BADGES: Record<CounterRow['status'], string> = {
   pilot: 'Pilot counter: not yet audited by Deaf reviewers',
   'in-progress': 'Deaf-led audit in progress',
   verified: 'Deaf-Verified',
 };
+
+/** The public badge text. An expired badge is never shown as verified. */
+function badgeFor(row: CounterRow): { text: string; status: CounterRow['status'] } {
+  const b = badgeState(row);
+  if (b.kind === 'valid') return { text: `Deaf-Verified until ${formatDate(b.until)}`, status: 'verified' };
+  if (b.kind === 'due') return { text: 'Badge expired: Deaf-led re-audit due', status: 'in-progress' };
+  return { text: BADGES[row.status], status: row.status };
+}
 
 type State =
   | { kind: 'loading' }
@@ -56,13 +64,14 @@ export function LiveCounterPage() {
 
   if (state.kind === 'ready') {
     const { row } = state;
+    const badge = badgeFor(row);
     const business: Business = {
       slug: row.slug,
       name: row.name,
       category: row.category,
       area: row.area,
       services: row.tiles,
-      status: row.status,
+      status: badge.status,
       summary: '',
     };
     const config: CounterConfig = {
@@ -73,7 +82,7 @@ export function LiveCounterPage() {
     return (
       <BusinessPage
         resolved={{ business, config }}
-        badge={BADGES[row.status]}
+        badge={badge.text}
         onEvent={(kind, phraseId) => logCounterEvent(row.slug, kind, phraseId)}
       />
     );
