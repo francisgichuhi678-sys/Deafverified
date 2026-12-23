@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, usePath } from '@/router';
 import { useRole, type Role } from '@/lib/role';
 import { Menu, X } from 'lucide-react';
+import { ACCOUNTS_ENABLED } from '@/lib/accounts';
 
 interface NavItem {
   to: string;
@@ -12,6 +13,8 @@ const navItems: NavItem[] = [
   { to: '/dashboard', label: 'Create a counter' },
   { to: '/directory', label: 'Find a counter' },
   { to: '/b/afya-bora-clinic', label: 'Example counter' },
+  // Business sign-in only appears where accounts are switched on (staging for now).
+  ...(ACCOUNTS_ENABLED ? [{ to: '/account', label: 'Business account' }] : []),
 ];
 
 const CONTACT_EMAIL = 'deafverified0@gmail.com';
@@ -60,7 +63,7 @@ export function Header() {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const firstLinkRef = useRef<HTMLAnchorElement>(null);
 
-  const onCounterPage = (path.startsWith('/b/') && !path.endsWith('/card')) || path === '/c';
+  const onCounterPage = (path.startsWith('/b/') && !path.endsWith('/card')) || path === '/c' || path.startsWith('/v/');
   const onHome = path === '/';
 
   useEffect(() => {
