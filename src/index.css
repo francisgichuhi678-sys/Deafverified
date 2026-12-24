@@ -14,10 +14,89 @@
   --color-cream: #f7f9fa;
   --color-line: #e2e8f0;
   --color-error: #b3261e;
+
+  /* Colour channels used by the Tailwind colours, so display settings can change them. */
+  --rgb-navy: 15 34 56;
+  --rgb-navy-soft: 71 85 105;
+  --rgb-teal: 11 125 130;
+  --rgb-teal-dark: 8 97 102;
+  --rgb-teal-tint: 230 244 244;
+  --rgb-amber: 245 183 49;
+  --rgb-amber-tint: 254 246 226;
+  --rgb-amber-ink: 122 82 0;
+  --rgb-canvas: 247 249 250;
+  --rgb-line: 226 232 240;
+  --rgb-error: 179 38 30;
 }
 
 html {
   font-size: 17px;
+}
+
+/* Display settings (lib/displayPrefs.ts sets these attributes on <html>). */
+html[data-text='large'] {
+  font-size: 20px;
+}
+html[data-text='xlarge'] {
+  font-size: 23px;
+}
+
+/* With larger text, labels wrap instead of pushing the page sideways (WCAG 1.4.10 reflow). */
+html[data-text] .btn,
+html[data-text] button,
+html[data-text] .whitespace-nowrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-text] .btn {
+  height: auto;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  text-align: center;
+}
+html[data-text] main * {
+  min-width: 0;
+}
+
+/* High contrast: near-black text, darker accents, strong borders, underlined links. */
+html[data-contrast='high'] {
+  --color-navy: #000000;
+  --color-navy-soft: #1a1a1a;
+  --color-teal: #00474b;
+  --color-teal-dark: #00363a;
+  --color-line: #000000;
+  --rgb-navy: 0 0 0;
+  --rgb-navy-soft: 26 26 26;
+  --rgb-teal: 0 71 75;
+  --rgb-teal-dark: 0 54 58;
+  --rgb-teal-tint: 255 255 255;
+  --rgb-amber-tint: 255 240 196;
+  --rgb-amber-ink: 74 48 0;
+  --rgb-canvas: 255 255 255;
+  --rgb-line: 0 0 0;
+  --rgb-error: 140 20 14;
+}
+html[data-contrast='high'] .card,
+html[data-contrast='high'] .btn-secondary,
+html[data-contrast='high'] input,
+html[data-contrast='high'] select,
+html[data-contrast='high'] textarea {
+  border-width: 2px;
+  border-color: #000;
+}
+html[data-contrast='high'] main a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html[data-contrast='high'] a:focus-visible,
+html[data-contrast='high'] button:focus-visible,
+html[data-contrast='high'] input:focus-visible,
+html[data-contrast='high'] select:focus-visible,
+html[data-contrast='high'] textarea:focus-visible,
+html[data-contrast='high'] [tabindex]:focus-visible {
+  outline: 4px solid #000;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #ffd400;
 }
 
 body {
