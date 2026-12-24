@@ -13,7 +13,7 @@ export function PhraseCardPage() {
   if (!business) {
     return (
       <AppShell title="Business not found">
-        <main className="mx-auto max-w-3xl px-4 py-16">
+        <div className="mx-auto max-w-3xl px-4 py-16">
           <div className="rounded-2xl border-[1.5px] border-navy/15 bg-white p-8">
             <p className="flex items-start gap-3 text-error">
               <AlertCircle aria-hidden="true" className="mt-1 h-6 w-6 shrink-0" />
@@ -28,7 +28,7 @@ export function PhraseCardPage() {
               Browse the directory
             </Link>
           </div>
-        </main>
+        </div>
       </AppShell>
     );
   }
@@ -40,7 +40,7 @@ export function PhraseCardPage() {
 
   return (
     <AppShell title={`Phrase card — ${business.name}`}>
-      <main className="mx-auto max-w-3xl px-4 py-8">
+      <div className="mx-auto max-w-3xl px-4 py-8">
         <div
           id="print-phrase-card"
           className="mx-auto rounded-2xl border-[1.5px] border-navy/15 bg-white p-4 text-[14px]"
@@ -106,7 +106,7 @@ export function PhraseCardPage() {
             Open this page in its own tab to print.
           </p>
         </div>
-      </main>
+      </div>
     </AppShell>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { SayItOutLoud } from '@/components/SayItOutLoud';
 import { Link, usePath } from '@/router';
 import { AppShell } from '@/components/AppShell';
 import { ShowToStaff, type StaffCard } from '@/components/FullScreen';
@@ -122,7 +123,8 @@ function PhraseSheet({ phrase, liteMode, onShow, onClose }: PhraseSheetProps) {
             <h2 id="sheet-title" className="mt-4 font-display text-4xl font-extrabold tracking-[-0.03em]">
               {noBreakHyphen(phrase.english)}
             </h2>
-            <p className="mt-2 text-2xl font-semibold text-navy-soft">{phrase.kiswahili}</p>
+            <p lang="sw" className="mt-2 text-2xl font-semibold text-navy-soft">{phrase.kiswahili}</p>
+            <SayItOutLoud english={phrase.english} kiswahili={phrase.kiswahili} className="mt-4" />
             <button type="button" onClick={onShow} className="btn btn-lg btn-navy mt-6 w-full">
               <Maximize2 aria-hidden="true" className="h-5 w-5" />
               Show to staff
