@@ -24,7 +24,7 @@ export function HeroPreview() {
   };
 
   return (
-    <div className="relative mx-auto flex w-full max-w-[600px] items-start justify-center gap-3 sm:gap-5">
+    <div className="relative mx-auto flex w-full min-w-0 max-w-[600px] items-start justify-center gap-3 sm:gap-5">
       {/* Customer phone */}
       <figure className="w-[52%] max-w-[290px] rounded-[2.2rem] bg-navy p-2 shadow-[0_30px_60px_-30px_rgba(15,34,56,0.55)]">
         <div className="overflow-hidden rounded-[1.75rem] bg-canvas">
@@ -89,7 +89,7 @@ export function HeroPreview() {
                   key={r.english}
                   type="button"
                   onClick={() => setReply(r.english)}
-                  className="min-h-11 whitespace-nowrap rounded-lg bg-white/10 px-2.5 text-left text-[0.72rem] font-semibold text-white transition-colors duration-150 hover:bg-white/20"
+                  className="min-h-11 rounded-lg bg-white/10 px-2.5 py-1 text-left text-[0.72rem] leading-tight font-semibold text-white transition-colors duration-150 hover:bg-white/20"
                 >
                   {r.english}
                 </button>

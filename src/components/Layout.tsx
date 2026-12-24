@@ -3,6 +3,7 @@ import { Link, usePath } from '@/router';
 import { useRole, type Role } from '@/lib/role';
 import { Menu, X } from 'lucide-react';
 import { ACCOUNTS_ENABLED } from '@/lib/accounts';
+import { DisplaySettings } from '@/components/DisplaySettings';
 
 interface NavItem {
   to: string;
@@ -19,10 +20,11 @@ const navItems: NavItem[] = [
 
 const CONTACT_EMAIL = 'deafverified0@gmail.com';
 
-function Logo({ className = 'h-11' }: { className?: string }) {
+function Logo({ className = 'h-11', px = 44 }: { className?: string; px?: number }) {
   return (
     <Link to="/" className="flex shrink-0 items-center rounded-lg" ariaLabel="Deaf-Verified home">
-      <img src="/deaf-verified-logo.svg" alt="Deaf-Verified" className={`${className} w-auto`} />
+      {/* Fixed pixel height: the logo stays the same size when the reader picks larger text. */}
+      <img src="/deaf-verified-logo.svg" alt="Deaf-Verified" className={`${className} w-auto`} style={{ height: px }} />
     </Link>
   );
 }
@@ -89,11 +91,14 @@ export function Header() {
   if (onCounterPage) {
     return (
       <header className="no-print border-b border-line bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-          <Logo className="h-9" />
-          <Link to="/directory" className="btn btn-ghost text-sm text-navy-soft">
-            Other counters
-          </Link>
+        <div className="relative mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 sm:px-6">
+          <Logo className="h-9" px={34} />
+          <div className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1">
+            <DisplaySettings />
+            <Link to="/directory" className="btn btn-ghost px-3 text-sm text-navy-soft">
+              Other counters
+            </Link>
+          </div>
         </div>
       </header>
     );
@@ -101,8 +106,8 @@ export function Header() {
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-        <Logo className="h-10 sm:h-11" />
+      <div className="relative mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 sm:px-6">
+        <Logo className="h-10" px={38} />
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
@@ -119,7 +124,10 @@ export function Header() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <span className="hidden sm:block">
+            <DisplaySettings />
+          </span>
           {onHome && (
             <>
               <span className="hidden sm:inline-flex"><RoleSwitch /></span>
@@ -157,6 +165,10 @@ export function Header() {
                 </Link>
               </li>
             ))}
+            <li className="flex items-center justify-between gap-3 px-4 pt-2 sm:hidden">
+              <span className="font-semibold">Text size and contrast</span>
+              <DisplaySettings />
+            </li>
           </ul>
         </nav>
       )}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { RotateCw, X } from 'lucide-react';
 import { staffReplies } from '@/data';
 import { noBreakHyphen } from '@/lib/noBreak';
+import { SayItOutLoud } from '@/components/SayItOutLoud';
 
 export interface StaffCard {
   english: string;
@@ -78,17 +79,22 @@ export function ShowToStaff({ card, onClose }: ShowToStaffProps) {
         </p>
         {card.kiswahili && (
           <p
+            lang="sw"
             className="mt-4 break-words font-display font-bold text-amber"
             style={{ fontSize: 'clamp(1.5rem, 3.6vw, 2.75rem)', lineHeight: 1.1 }}
           >
             {noBreakHyphen(card.kiswahili)}
           </p>
         )}
+        <SayItOutLoud english={card.english} kiswahili={card.kiswahili} tone="dark" className="mt-6" />
         {reply && (
-          <p className="mt-10 rounded-2xl bg-white px-5 py-4 font-display text-2xl font-bold text-navy sm:text-3xl" aria-live="assertive">
-            <span className="block text-sm font-semibold text-navy-soft">Staff reply</span>
-            {reply}
-          </p>
+          <div className="mt-10 rounded-2xl bg-white px-5 py-4 text-navy">
+            <p className="font-display text-2xl font-bold sm:text-3xl" aria-live="assertive">
+              <span className="block text-sm font-semibold text-navy-soft">Staff reply</span>
+              {reply}
+            </p>
+            <SayItOutLoud english={reply} className="mt-3" />
+          </div>
         )}
       </div>
 
